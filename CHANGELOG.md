@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Launcher files are written safely:** menu entries, icons and the update state are synced to disk before they replace the old file, so a crash or power cut leaves the old file or the new one, never an empty one.
+
 ## 0.12.5
 
 - The window follows the uQ theme through uQ's uq-theme 1.1.0 (`crates/gui/src/uq_theme.rs`), which also reads uQ's Reduce motion setting. CI checks every vendored uQ kit with uQ's single `scripts/check-uq-native.sh` and `uq/native.toml`, replacing the three separate check scripts.
