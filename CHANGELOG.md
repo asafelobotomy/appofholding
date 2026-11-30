@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.6
 
 - **Launcher files are written safely:** menu entries, icons and the update state are synced to disk before they replace the old file, so a crash or power cut leaves the old file or the new one, never an empty one.
 
