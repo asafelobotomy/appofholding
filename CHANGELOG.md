@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.7
+
+- **File writes, program lookups and path decoding come from uQ's shared kit.** They now use uQ's `uq-fs` kit (`crates/core/src/uq_fs.rs`, pinned in `uq/native.toml`), the same code the other uQ apps use. Nothing changes in how appOFholding looks or behaves.
+
 ## 0.12.6
 
 - **Launcher files are written safely:** menu entries, icons and the update state are synced to disk before they replace the old file, so a crash or power cut leaves the old file or the new one, never an empty one.

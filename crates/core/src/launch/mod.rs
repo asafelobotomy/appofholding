@@ -115,10 +115,7 @@ pub enum Elevator {
 
 /// `run0` (systemd) if installed, else `pkexec`.
 pub fn detect_elevator() -> Option<Elevator> {
-    let on_path = |name: &str| {
-        std::env::var_os("PATH")
-            .is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(name).is_file()))
-    };
+    let on_path = crate::uq_fs::on_path;
     if on_path("run0") {
         Some(Elevator::Run0)
     } else if on_path("pkexec") {

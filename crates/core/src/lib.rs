@@ -34,6 +34,7 @@ pub mod source;
 pub mod suggest;
 pub mod updates;
 pub mod uq_diag;
+pub mod uq_fs;
 pub mod version;
 
 pub use db::{AppRecord, SourceRecord};

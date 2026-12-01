@@ -390,27 +390,7 @@ impl Library {
 }
 
 pub(crate) fn write_atomic(path: &Path, data: &[u8]) -> Result<()> {
-    let parent = path
-        .parent()
-        .ok_or_else(|| Error::Other("path has no parent".into()))?;
-    fs::create_dir_all(parent).map_err(Error::io(parent))?;
-    let tmp = path.with_extension(format!("tmp{}", std::process::id()));
-    // Synced before the rename, so a crash or power cut leaves the old file or the new one,
-    // never an empty one.
-    let written = (|| {
-        use std::io::Write;
-        let mut file = fs::File::create(&tmp)?;
-        file.write_all(data)?;
-        file.sync_all()?;
-        drop(file);
-        fs::rename(&tmp, path)
-    })();
-    if let Err(e) = written {
-        let _ = fs::remove_file(&tmp);
-        return Err(Error::io(path)(e));
-    }
-    let _ = fs::File::open(parent).and_then(|d| d.sync_all());
-    Ok(())
+    crate::uq_fs::write_atomic(path, data).map_err(Error::io(path))
 }
 
 #[cfg(test)]

@@ -7,8 +7,7 @@ pub(crate) fn onoff(b: bool) -> &'static str {
 }
 
 pub(crate) fn on_path(name: &str) -> bool {
-    std::env::var_os("PATH")
-        .is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(name).is_file()))
+    appofholding_core::uq_fs::on_path(name)
 }
 
 pub(crate) fn sandbox_cmd(cmd: SandboxCmd) -> Result<()> {
