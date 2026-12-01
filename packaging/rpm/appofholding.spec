@@ -1,7 +1,7 @@
 # A DRAFT spec: package names follow Fedora conventions but have not been checked on Fedora.
 # Build from a prepared source tree with:  rpmbuild -bb --build-in-place packaging/rpm/appofholding.spec
 Name:           appofholding
-Version:        0.12.6
+Version:        0.12.7
 Release:        1%{?dist}
 Summary:        AppImage manager with updates, launch options and sandboxing
 License:        GPL-3.0-or-later
@@ -47,6 +47,9 @@ make install PREFIX=%{_prefix} DESTDIR=%{buildroot} PROFILE=release
 %{_datadir}/uq/
 
 %changelog
+* Tue Dec 01 2026 asafelobotomy <213836723+asafelobotomy@users.noreply.github.com> - 0.12.7-1
+- File writes, program lookups and path decoding use uQ's uq-fs kit.
+
 * Mon Nov 30 2026 asafelobotomy <213836723+asafelobotomy@users.noreply.github.com> - 0.12.6-1
 - Launcher files are synced to disk before they replace the old file.
 
