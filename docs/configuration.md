@@ -109,7 +109,7 @@ depends on how you installed it:
 
 | Install | What happens |
 |---|---|
-| pacman package | downloads the release's `.pkg.tar.zst`, verifies its SHA-256, and shows `run0 pacman -U <file>`; add `--install` to run it. **Update now** in the window does all of this, asking for your password through the desktop |
+| pacman package (the AUR's `appofholding` or `appofholding-bin`) | changes nothing: the package updates with the rest of your system (`bindleup`, or your AUR helper), and appOFholding says so |
 | AppImage | downloads and verifies the new AppImage and replaces the running file, keeping `*.AppImage.previous` (from the window too) |
 | `make install PREFIX=~/.local` or unknown | changes nothing and tells you where to get the release |
 

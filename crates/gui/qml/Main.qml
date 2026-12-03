@@ -263,7 +263,7 @@ Kirigami.ApplicationWindow {
             case "selfUpdate":
                 if (!ok) {
                     root.showPassiveNotification(payload, "long")
-                } else if (data.result === "installed" || data.result === "replaced") {
+                } else if (data.result === "replaced") {
                     root.selfInfo = null
                     restartDialog.version = data.to
                     restartDialog.open()
@@ -461,7 +461,7 @@ Kirigami.ApplicationWindow {
         var i = root.selfInfo
         if (!i) return
         if (i.canInstall) selfUpdateDialog.open()
-        else if (i.command) root.showPassiveNotification(qsTr("Run in a terminal: %1").arg(i.command), "long")
+        else if (i.howTo) root.showPassiveNotification(i.howTo, "long")
         else Qt.openUrlExternally(i.url)
     }
 

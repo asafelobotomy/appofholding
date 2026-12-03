@@ -64,58 +64,33 @@ fn library_defaults_are_validated_before_anything_is_saved() {
 }
 
 #[test]
-fn a_pacman_install_updates_from_the_window_through_run0() {
+fn a_package_install_is_told_to_update_with_the_system() {
     use appofholding_core::selfupdate::InstallKind;
-    use sha2::{Digest, Sha256};
-    let pkg = b"fake package".to_vec();
     let api = "https://api.github.com/repos/asafelobotomy/appofholding/releases/latest";
-    let release = format!(
-        r#"{{"tag_name":"v99.0.0","prerelease":false,"draft":false,"assets":[
-          {{"name":"appofholding-99.0.0-1-x86_64.pkg.tar.zst","browser_download_url":"https://dl/pkg","size":{},"digest":"sha256:{}"}}]}}"#,
-        pkg.len(),
-        hex::encode(Sha256::digest(&pkg))
+    let http = FakeHttp::default().json(
+        api,
+        r#"{"tag_name":"v99.0.0","prerelease":false,"draft":false,"assets":[
+          {"name":"appofholding-99.0.0-1-x86_64.pkg.tar.zst","browser_download_url":"https://dl/pkg"}]}"#,
     );
-    let http = FakeHttp::default()
-        .json(api, &release)
-        .bytes("https://dl/pkg", pkg);
     let tmp = tempfile::tempdir().unwrap();
     let _env = ENV_LOCK.lock().unwrap_or_else(|p| p.into_inner());
     // SAFETY: tests that set this variable hold ENV_LOCK.
     unsafe { std::env::set_var("APPOFHOLDING_ROOT", tmp.path()) };
-    let pacman = || InstallKind::Pacman {
-        package: "appofholding".into(),
+    // The prebuilt package: the release's own package would be refused by pacman as a conflict.
+    let install = InstallKind::Pacman {
+        package: "appofholding-bin".into(),
     };
-
-    let seen = std::cell::RefCell::new(Vec::new());
-    let ok = |c: &[String]| -> Result<(), String> {
-        seen.borrow_mut().push(c.to_vec());
-        Ok(())
-    };
-    let r = self_update(&http, pacman(), &ok, &mut |_, _| {}).unwrap();
+    let r = self_update(&http, install, &mut |_, _| {}).unwrap();
     assert_eq!(
         (r["result"].clone(), r["to"].clone()),
-        (json!("installed"), json!("99.0.0"))
+        (json!("manual"), json!("99.0.0"))
     );
-    let cmd = &seen.borrow()[0];
-    assert_eq!(&cmd[..4], ["run0", "pacman", "-U", "--noconfirm"]);
+    let how = r["instructions"].as_str().unwrap();
     assert!(
-        cmd[4].ends_with("appofholding-99.0.0-1-x86_64.pkg.tar.zst"),
-        "{cmd:?}"
+        how.contains("appofholding-bin") && how.contains("bindleup"),
+        "{how}"
     );
-
-    // Cancelling the password dialog (or any pacman error) is reported, not hidden.
-    let refused = |_: &[String]| -> Result<(), String> {
-        Err("Failed to start transient service unit: Access denied".into())
-    };
-    let err = self_update(&http, pacman(), &refused, &mut |_, _| {}).unwrap_err();
-    assert_eq!(
-        err,
-        "appOFholding 99.0.0 was not installed: the password was not given. Nothing was changed."
-    );
-    let broken =
-        |_: &[String]| -> Result<(), String> { Err("error: failed to commit transaction".into()) };
-    let err = self_update(&http, pacman(), &broken, &mut |_, _| {}).unwrap_err();
-    assert!(err.contains("failed to commit transaction"), "{err}");
+    unsafe { std::env::remove_var("APPOFHOLDING_ROOT") };
 }
 
 #[test]
