@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.8
+
+- **Fixed: "Update now" failed on the prebuilt package.** On a system with `appofholding-bin` (what Bindle installs), updating appOFholding from its own window downloaded the release's `appofholding` package and pacman refused it as a conflict. A packaged copy now updates only with the rest of your system (`bindleup`, or your AUR helper), like every other uQ app: the window and `appofholding self check` say so, and `self update --install` is gone.
+- Removed the unused AppImage, `.deb` and `.rpm` build scripts for appOFholding itself: the AUR is how it is installed.
+
 ## 0.12.7
 
 - **File writes, program lookups and path decoding come from uQ's shared kit.** They now use uQ's `uq-fs` kit (`crates/core/src/uq_fs.rs`, pinned in `uq/native.toml`), the same code the other uQ apps use. Nothing changes in how appOFholding looks or behaves.

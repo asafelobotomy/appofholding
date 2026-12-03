@@ -142,7 +142,6 @@ pub(crate) fn run_task(
         "selfUpdate" => service::self_update(
             &http,
             appofholding_core::selfupdate::detect_current(),
-            &service::run_privileged,
             progress,
         ),
         // a = suggestion key; payload {"message": ...}. A task because applying one may go

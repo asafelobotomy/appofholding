@@ -15,7 +15,7 @@ Rust workspace that keeps AppImages tidy, updated and (optionally) sandboxed wit
 ## Layout
 - `crates/core`: library (no Qt). `crates/cli`: `appofholding` binary, tests in `crates/cli/tests`.
 - `crates/gui`: Qt/Kirigami GUI; QML in `crates/gui/qml`, `build.rs` does the Qt build.
-- `docs/`: configuration, importing, sandbox, embedding-update-info. `packaging/`: arch (PKGBUILD), rpm spec, deb, appimage, desktop file, metainfo.
+- `docs/`: configuration, importing, sandbox, embedding-update-info. `packaging/`: arch and aur (PKGBUILD), desktop file, metainfo.
 - `uq/`: uQ desktop integration (widget, Settings page, app actions; see `uq/README.md`), installed under `/usr/share/uq/` by `make install`. Check with `uqctl integrations check uq/`; QML tests in `tests/uq/` (`QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/uq/tst_widget.qml`, and `-import tests/uq/imports -input tests/uq/tst_page.qml`).
 
 ## Conventions

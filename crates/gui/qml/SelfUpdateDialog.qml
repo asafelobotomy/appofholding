@@ -16,9 +16,7 @@ Kirigami.PromptDialog {
     readonly property var info: selfUpdateDialog.host.selfInfo
     title: info ? qsTr("Update to appOFholding %1?").arg(info.latest) : ""
     subtitle: !info ? ""
-        : info.install === "pacman"
-          ? qsTr("The package is downloaded from the GitHub release, checked against its published checksum, and installed with pacman. Your system will ask for your password.")
-          : qsTr("The new AppImage is downloaded from the GitHub release, checked against its published checksum, and put in place of this one. The current version is kept beside it.")
+        : qsTr("The new AppImage is downloaded from the GitHub release, checked against its published checksum, and put in place of this one. The current version is kept beside it.")
     standardButtons: Kirigami.Dialog.Cancel
     customFooterActions: [
         Kirigami.Action {

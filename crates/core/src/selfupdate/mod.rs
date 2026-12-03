@@ -2,9 +2,9 @@
 //!
 //! Where the program came from decides what "update" can mean:
 //!
-//! * **pacman package** (files owned by the package manager): download the release's package,
-//!   verify its checksum, and hand over the exact `run0 pacman -U` command. We never overwrite
-//!   files that pacman owns.
+//! * **pacman package** (files owned by the package manager, from the AUR): it updates with the
+//!   rest of the system. We say so and change nothing: installing the release's package over an
+//!   AUR one (`appofholding-bin` above all) is a package conflict pacman refuses.
 //! * **AppImage** (`$APPIMAGE` is set): download the new AppImage, verify it, and replace the
 //!   running file in place, keeping the previous one next to it.
 //! * **user-local or unknown installs**: tell the user how to update; nothing is changed.
@@ -36,6 +36,10 @@ pub const REPO_OWNER: &str = "asafelobotomy";
 pub const REPO_NAME: &str = "appofholding";
 /// How long a cached "latest version" answer is trusted before asking GitHub again.
 pub const CACHE_SECONDS: i64 = 6 * 3600;
+
+/// What a packaged copy is told: its update comes from where the package came from.
+pub const PACKAGE_HINT: &str =
+    "It arrives with your system updates: run `bindleup`, or your AUR helper.";
 
 pub fn current_version() -> &'static str {
     env!("CARGO_PKG_VERSION")
@@ -132,9 +136,6 @@ fn arch_name(a: Arch) -> &'static str {
 
 fn asset_pattern(kind: &InstallKind, arch: Arch) -> Option<String> {
     match kind {
-        InstallKind::Pacman { .. } => {
-            Some(format!("appofholding-*-{}.pkg.tar.zst", arch_name(arch)))
-        }
         InstallKind::AppImage { .. } => {
             Some(format!("appofholding-*{}*.AppImage", arch_name(arch)))
         }
@@ -263,9 +264,7 @@ pub fn notify_if_new(
         return Ok(None);
     }
     let how = match &status.install {
-        InstallKind::Pacman { .. } => {
-            "Run `appofholding self update --install` to update.".to_string()
-        }
+        InstallKind::Pacman { .. } => PACKAGE_HINT.to_string(),
         InstallKind::AppImage { .. } => "Run `appofholding self update` to update.".to_string(),
         _ => format!("See {}", status.release_url),
     };

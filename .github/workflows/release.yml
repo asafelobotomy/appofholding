@@ -36,7 +36,6 @@ jobs:
           fail() { echo "::error::$1"; exit 1; }
           [ "$GITHUB_REF_NAME" = "v$v" ] || fail "tag $GITHUB_REF_NAME does not match Cargo.toml version $v"
           grep -qx "pkgver=$v" packaging/arch/PKGBUILD || fail "packaging/arch/PKGBUILD pkgver is not $v"
-          grep -q "^Version: *$v$" packaging/rpm/appofholding.spec || fail "the rpm spec Version is not $v"
           grep -q "release version=\"$v\"" packaging/io.github.appofholding.metainfo.xml || fail "metainfo has no $v release"
           grep -qx "## $v" CHANGELOG.md || fail "CHANGELOG.md has no '## $v' section"
           echo "version=$v" >> "$GITHUB_OUTPUT"

@@ -11,32 +11,11 @@ pub enum Applied {
         path: PathBuf,
         backup: PathBuf,
     },
-    /// The package is downloaded and verified. Run `command` to install it.
-    PackageReady {
-        to: String,
-        file: PathBuf,
-        command: Vec<String>,
-    },
     /// Nothing was changed; do this instead.
     Manual {
         to: String,
         instructions: String,
     },
-}
-
-/// Packages from earlier attempts are not needed once a newer one is on its way (an unfinished
-/// download of this same file is kept, so it can resume).
-pub(super) fn forget_other_downloads(work_dir: &Path, keep: &str) {
-    let partial = format!(".{keep}.part");
-    let Ok(rd) = fs::read_dir(work_dir) else {
-        return;
-    };
-    for e in rd.flatten() {
-        let name = e.file_name().to_string_lossy().into_owned();
-        if name != keep && name != partial && e.path().is_file() {
-            let _ = fs::remove_file(e.path());
-        }
-    }
 }
 
 /// Carry out the update as far as this install kind allows (see the module documentation).
@@ -59,18 +38,12 @@ pub fn apply(
         })
     };
     match &status.install {
-        InstallKind::Pacman { .. } => {
-            let asset = need_asset()?;
-            forget_other_downloads(work_dir, &asset.name);
-            let (file, _) = download::download_asset(http, &asset, work_dir, progress)?;
-            let command = vec![
-                "run0".to_string(),
-                "pacman".into(),
-                "-U".into(),
-                file.display().to_string(),
-            ];
-            Ok(Applied::PackageReady { to, file, command })
-        }
+        InstallKind::Pacman { package } => Ok(Applied::Manual {
+            to,
+            instructions: format!(
+                "appOFholding is installed as the {package} package. {PACKAGE_HINT}"
+            ),
+        }),
         InstallKind::AppImage { path } => {
             let asset = need_asset()?;
             let (new_file, _) = download::download_asset(http, &asset, work_dir, progress)?;

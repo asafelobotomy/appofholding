@@ -72,10 +72,8 @@ fn reports_newer_older_and_equal_releases_and_picks_the_right_file() {
     let newer = FakeHttp::default().json(API, &release("v99.0.0", b"pkg", b"img"));
     let s = check(&newer, pacman(), Arch::X86_64).unwrap();
     assert!(s.update_available && s.latest == "99.0.0" && s.current == current_version());
-    assert_eq!(
-        s.asset.unwrap().name,
-        "appofholding-9.9.9-1-x86_64.pkg.tar.zst"
-    );
+    // A package is the system's to update: no file is picked for it.
+    assert!(s.asset.is_none());
     assert_eq!(
         s.release_url,
         "https://github.com/asafelobotomy/appofholding/releases/tag/v99.0.0"
@@ -96,14 +94,6 @@ fn reports_newer_older_and_equal_releases_and_picks_the_right_file() {
             .unwrap()
             .asset
             .is_none()
-    );
-    assert_eq!(
-        check(&newer, pacman(), Arch::Aarch64)
-            .unwrap()
-            .asset
-            .unwrap()
-            .name,
-        "appofholding-9.9.9-aarch64.pkg.tar.zst"
     );
 
     let same = FakeHttp::default().json(
@@ -152,10 +142,7 @@ fn the_background_run_announces_a_release_once() {
     let msg = notify_if_new(&http, &notes, &d, pacman(), Arch::X86_64)
         .unwrap()
         .unwrap();
-    assert!(
-        msg.contains("99.0.0") && msg.contains("self update --install"),
-        "{msg}"
-    );
+    assert!(msg.contains("99.0.0") && msg.contains("bindleup"), "{msg}");
     assert!(
         notify_if_new(&http, &notes, &d, pacman(), Arch::X86_64)
             .unwrap()
@@ -187,42 +174,28 @@ fn the_background_run_announces_a_release_once() {
 }
 
 #[test]
-fn pacman_installs_get_a_verified_package_and_the_command_to_install_it() {
+fn a_package_is_left_to_the_system_and_nothing_is_downloaded() {
     let (tmp, _d) = dirs();
-    let pkg = b"fake package bytes".to_vec();
-    let http = FakeHttp::default()
-        .json(API, &release("v99.0.0", &pkg, b"i"))
-        .bytes("https://dl/pkg", pkg.clone());
-    let status = check(&http, pacman(), Arch::X86_64).unwrap();
-    // A package left over from an earlier update is in the way.
-    let work = tmp.path().join("work");
-    fs::create_dir_all(&work).unwrap();
-    fs::write(work.join("appofholding-0.0.1-1-x86_64.pkg.tar.zst"), b"old").unwrap();
-    let out = apply(&http, &status, &work, &mut |_, _| {}).unwrap();
-    let Applied::PackageReady { to, file, command } = out else {
-        panic!("expected a package")
-    };
-    assert_eq!(to, "99.0.0");
-    assert_eq!(fs::read(&file).unwrap(), pkg);
-    assert_eq!(&command[..3], ["run0", "pacman", "-U"]);
-    assert!(
-        !tmp.path()
-            .join("work/appofholding-0.0.1-1-x86_64.pkg.tar.zst")
-            .exists(),
-        "an older download is cleared away"
-    );
-    assert_eq!(command[3], file.display().to_string());
-
-    // A corrupted download is rejected and leaves no file behind.
-    let bad = FakeHttp::default()
-        .json(API, &release("v99.0.0", &pkg, b"i"))
-        .bytes("https://dl/pkg", b"tampered".to_vec());
-    let status = check(&bad, pacman(), Arch::X86_64).unwrap();
-    let err = apply(&bad, &status, &tmp.path().join("work2"), &mut |_, _| {}).unwrap_err();
-    assert!(
-        matches!(err, Error::Checksum { .. }) || err.to_string().contains("wrong size"),
-        "{err}"
-    );
+    // Only the release is asked for: a download would fail the test (no such URL is served).
+    let http = FakeHttp::default().json(API, &release("v99.0.0", b"pkg", b"i"));
+    for package in ["appofholding", "appofholding-bin"] {
+        let install = InstallKind::Pacman {
+            package: package.into(),
+        };
+        let status = check(&http, install, Arch::X86_64).unwrap();
+        let work = tmp.path().join("work");
+        let out = apply(&http, &status, &work, &mut |_, _| {}).unwrap();
+        let Applied::Manual { to, instructions } = out else {
+            panic!("expected instructions")
+        };
+        assert_eq!(to, "99.0.0");
+        assert!(
+            instructions.contains(&format!("the {package} package"))
+                && instructions.contains("bindleup"),
+            "{instructions}"
+        );
+        assert!(!work.exists(), "nothing is downloaded");
+    }
 }
 
 #[test]
@@ -322,7 +295,8 @@ fn a_release_without_a_matching_file_explains_itself() {
         API,
         r#"{"tag_name":"v99.0.0","prerelease":false,"draft":false,"assets":[]}"#,
     );
-    let status = check(&http, pacman(), Arch::X86_64).unwrap();
+    let appimage = InstallKind::AppImage { path: "/a".into() };
+    let status = check(&http, appimage, Arch::X86_64).unwrap();
     let err = apply(&http, &status, tmp.path(), &mut |_, _| {})
         .unwrap_err()
         .to_string();

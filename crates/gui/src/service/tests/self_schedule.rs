@@ -28,7 +28,8 @@ fn self_update_json_for_the_banner() {
         ),
         (json!(true), json!("99.0.0"), json!("pacman"))
     );
-    assert_eq!(v["command"], "appofholding self update --install");
+    assert!(v["howTo"].as_str().unwrap().contains("bindleup"));
+    assert_eq!(v["canInstall"], json!(false));
     assert!(
         v["url"]
             .as_str()
@@ -41,14 +42,13 @@ fn self_update_json_for_the_banner() {
         (
             again["fromCache"].clone(),
             again["available"].clone(),
-            again["command"].clone()
+            again["howTo"].clone()
         ),
         (json!(true), json!(true), json!(""))
     );
-    assert_eq!(v["canInstall"], json!(true));
+    assert_eq!(again["canInstall"], json!(true));
     // An install we cannot update ourselves gets guidance, not a half-finished update.
-    let never = |_: &[String]| -> Result<(), String> { panic!("nothing may run") };
-    let r = self_update(&http, InstallKind::Unknown, &never, &mut |_, _| {}).unwrap();
+    let r = self_update(&http, InstallKind::Unknown, &mut |_, _| {}).unwrap();
     assert_eq!(r["result"], "manual");
     assert!(
         r["instructions"]

@@ -340,13 +340,9 @@ pub(crate) enum SelfCmd {
         #[arg(long)]
         force: bool,
     },
-    /// Update appOFholding. Package installs download a verified package and show (or, with
-    /// --install, run) the command; AppImage installs replace themselves; others get instructions.
-    Update {
-        /// For package installs: run `run0 pacman -U` on the downloaded package.
-        #[arg(long)]
-        install: bool,
-    },
+    /// Update appOFholding. An AppImage replaces itself; a package updates with the system, so
+    /// this says how and changes nothing.
+    Update,
 }
 
 #[derive(Subcommand)]

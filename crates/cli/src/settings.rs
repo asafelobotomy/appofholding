@@ -30,21 +30,16 @@ pub(crate) fn self_cmd(cmd: SelfCmd) -> Result<()> {
                     if s.from_cache { "  (cached)" } else { "" }
                 );
                 println!("  {}", s.release_url);
-                println!(
-                    "Update with: appofholding self update{}",
-                    if matches!(s.install, selfupdate::InstallKind::Pacman { .. }) {
-                        " --install"
-                    } else {
-                        ""
-                    }
-                );
+                if matches!(s.install, selfupdate::InstallKind::Pacman { .. }) {
+                    println!("{}", selfupdate::PACKAGE_HINT);
+                } else {
+                    println!("Update with: appofholding self update");
+                }
             } else {
                 println!("Up to date (latest release: {}).", s.latest);
             }
         }
-        SelfCmd::Update {
-            install: run_install,
-        } => {
+        SelfCmd::Update => {
             let status = selfupdate::check(&http, install, arch)?;
             let work = dirs.cache_home.join("appofholding/self");
             match selfupdate::apply(&http, &status, &work, &mut progress())? {
@@ -57,27 +52,6 @@ pub(crate) fn self_cmd(cmd: SelfCmd) -> Result<()> {
                         "The previous version is kept at {} (delete it when you are happy).",
                         backup.display()
                     );
-                }
-                selfupdate::Applied::PackageReady { to, file, command } => {
-                    println!(
-                        "Downloaded and verified appOFholding {to}: {}",
-                        file.display()
-                    );
-                    let line = command.join(" ");
-                    if run_install {
-                        println!("Running: {line}");
-                        let ok = Command::new(&command[0])
-                            .args(&command[1..])
-                            .status()
-                            .is_ok_and(|s| s.success());
-                        if !ok {
-                            bail!("the package manager did not finish; you can retry with: {line}");
-                        }
-                        let _ = std::fs::remove_file(&file);
-                        println!("Installed {to}. Restart any open appOFholding windows.");
-                    } else {
-                        println!("Install it with:\n  {line}\n(or re-run with --install)");
-                    }
                 }
                 selfupdate::Applied::Manual { to, instructions } => {
                     println!("Version {to} is available.\n{instructions}")
