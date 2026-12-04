@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.10
+
+- `appofholding-gui --version` and `--help` answer on the terminal. Without a display they used to abort before printing anything.
+- `appofholding-bin` keeps its licence under `/usr/share/licenses/appofholding-bin` (uQ's shared -bin packaging).
+
 ## 0.12.9
 
 - **The mouse wheel only scrolls.** Scrolling a page with the pointer passing over a drop-down box, slider or number box changed that setting. The wheel now scrolls the page and never changes a control (uQ's `uq-wheel` kit, pinned in `uq/native.toml`). An open drop-down list still scrolls. The AppImages page in uQ Settings gets the same fix with uQ 0.3.65.
