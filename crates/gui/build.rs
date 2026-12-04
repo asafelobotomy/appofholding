@@ -151,5 +151,6 @@ fn main() {
     .file("src/backend.rs")
     .cpp_file("src/theme.cpp")
     .cpp_file("src/app.cpp")
+    .cpp_file("src/uqwheel_quick.cpp")
     .build();
 }
