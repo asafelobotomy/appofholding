@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.9
+
+- **The mouse wheel only scrolls.** Scrolling a page with the pointer passing over a drop-down box, slider or number box changed that setting. The wheel now scrolls the page and never changes a control (uQ's `uq-wheel` kit, pinned in `uq/native.toml`). An open drop-down list still scrolls. The AppImages page in uQ Settings gets the same fix with uQ 0.3.65.
+
 ## 0.12.8
 
 - **Fixed: "Update now" failed on the prebuilt package.** On a system with `appofholding-bin` (what Bindle installs), updating appOFholding from its own window downloaded the release's `appofholding` package and pacman refused it as a conflict. A packaged copy now updates only with the rest of your system (`bindleup`, or your AUR helper), like every other uQ app: the window and `appofholding self check` say so, and `self update --install` is gone.

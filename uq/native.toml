@@ -21,3 +21,7 @@ files = ["crates/core/src/uq_fs.rs"]
 [uq-pagetest]
 version = "1.0.0"
 dir = "tests/uq"
+
+[uq-wheel]
+version = "1.0.0"
+files = ["crates/gui/src/uqwheel.h", "crates/gui/src/uqwheel_quick.cpp"]
