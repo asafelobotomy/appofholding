@@ -91,9 +91,35 @@ fn hand_over_to_running_copy() {
     }
 }
 
+const HELP: &str = "Usage: appofholding-gui [OPTION]... [APPIMAGE]...
+
+appOFholding's window. AppImage files given are offered for adding.
+
+  --tray             start hidden in the tray
+  --app ID           open the page of the app with this id
+  --desktop-id FILE  the same, by its menu entry (appofholding-ID.desktop)
+  --tab TAB          the tab to show on that page
+  --cli ARGS...      run the command-line tool (`appofholding ARGS`)
+  -V, --version      print the version
+  -h, --help         print this help
+";
+
+/// `--version` and `--help` answer on the terminal, before anything needs a display.
+fn answer_version_or_help() {
+    for a in std::env::args_os().skip(1) {
+        match a.to_str() {
+            Some("--version" | "-V") => println!("appofholding-gui {}", env!("CARGO_PKG_VERSION")),
+            Some("--help" | "-h") => print!("{HELP}"),
+            _ => continue,
+        }
+        std::process::exit(0);
+    }
+}
+
 fn main() {
     appofholding_core::uq_diag::install_panic_hook("appofholding-gui");
     forward_cli_commands();
+    answer_version_or_help();
     hand_over_to_running_copy();
     create_application();
     // A custom palette needs a style that obeys it; the desktop style follows the system.
