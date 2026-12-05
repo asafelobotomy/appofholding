@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.12.11" date="2026-12-05">
+      <description><p>Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).</p></description>
+    </release>
     <release version="0.12.10" date="2026-12-04">
       <description>
         <p>appofholding-gui answers --version and --help on the terminal without a display.</p>

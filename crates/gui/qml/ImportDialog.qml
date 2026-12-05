@@ -142,6 +142,7 @@ Kirigami.Dialog {
             visible: dialog.error.length > 0
             type: Kirigami.MessageType.Error
             text: dialog.error
+            actions: [UqCopyAction { copyText: dialog.error }]
         }
 
         // ---- 2. the plan (dry run)
@@ -277,13 +278,23 @@ Kirigami.Dialog {
                             Layout.fillWidth: true
                             Layout.leftMargin: Kirigami.Units.gridUnit * 2
                         }
-                        QQC2.Label {
+                        RowLayout {
                             visible: modelData.action === "skip"
-                            text: qsTr("Cannot be imported: %1").arg(modelData.reason)
-                            color: Kirigami.Theme.negativeTextColor
-                            wrapMode: Text.Wrap
                             Layout.fillWidth: true
                             Layout.leftMargin: Kirigami.Units.gridUnit * 2
+                            QQC2.Label {
+                                id: skipLine
+                                text: qsTr("Cannot be imported: %1").arg(modelData.reason)
+                                color: Kirigami.Theme.negativeTextColor
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            QQC2.ToolButton {
+                                display: QQC2.AbstractButton.IconOnly
+                                action: UqCopyAction { copyText: (modelData.path || modelData.id || "") + ": " + skipLine.text }
+                                QQC2.ToolTip.visible: hovered
+                                QQC2.ToolTip.text: action.text
+                            }
                         }
                         }
                     }
@@ -368,13 +379,24 @@ Kirigami.Dialog {
                 clip: true
                 ListView {
                     model: dialog.results
-                    delegate: QQC2.Label {
+                    delegate: RowLayout {
                         required property var modelData
                         width: ListView.view ? ListView.view.width - Kirigami.Units.gridUnit : 0
-                        wrapMode: Text.Wrap
-                        text: modelData.ok ? "✔ " + modelData.id + " — " + modelData.notes.join("; ")
-                                           : "✖ " + dialog.tilde(modelData.path) + " — " + modelData.error
-                        color: modelData.ok ? Kirigami.Theme.textColor : Kirigami.Theme.negativeTextColor
+                        QQC2.Label {
+                            id: resultLine
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            text: modelData.ok ? "✔ " + modelData.id + " — " + modelData.notes.join("; ")
+                                               : "✖ " + dialog.tilde(modelData.path) + " — " + modelData.error
+                            color: modelData.ok ? Kirigami.Theme.textColor : Kirigami.Theme.negativeTextColor
+                        }
+                        QQC2.ToolButton {
+                            visible: !modelData.ok
+                            display: QQC2.AbstractButton.IconOnly
+                            action: UqCopyAction { copyText: modelData.ok ? "" : modelData.path + ": " + modelData.error }
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.text: action.text
+                        }
                     }
                 }
             }

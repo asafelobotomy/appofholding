@@ -71,6 +71,7 @@ ColumnLayout {
             visible: !!sec.src && !!sec.src.error
             type: Kirigami.MessageType.Warning
             text: qsTr("The last check failed: %1").arg(sec.src ? sec.src.error || "" : "")
+            actions: [UqCopyAction { copyText: sec.src && sec.src.error ? qsTr("The last check failed: %1").arg(sec.src.error) : "" }]
         }
 
         GridLayout {
@@ -206,6 +207,7 @@ ColumnLayout {
             visible: sec.testError.length > 0
             type: Kirigami.MessageType.Error
             text: sec.testError
+            actions: [UqCopyAction { copyText: sec.testError }]
         }
         Kirigami.InlineMessage {
             Layout.fillWidth: true
@@ -214,6 +216,7 @@ ColumnLayout {
             text: !sec.tested ? "" : (sec.tested.problem
                   ? sec.tested.problem
                   : qsTr("Found %1 — it would download %2.").arg(sec.tested.release).arg(sec.tested.chosen))
+            actions: [UqCopyAction { copyText: sec.tested && sec.tested.problem ? String(sec.tested.problem) : "" }]
         }
     }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.11
+
+- Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).
+
 ## 0.12.10
 
 - `appofholding-gui --version` and `--help` answer on the terminal. Without a display they used to abort before printing anything.

@@ -102,6 +102,7 @@ Kirigami.Dialog {
             visible: dialog.error.length > 0
             type: Kirigami.MessageType.Error
             text: dialog.error
+            actions: [UqCopyAction { copyText: dialog.error }]
         }
 
         ColumnLayout {
@@ -114,6 +115,7 @@ Kirigami.Dialog {
                 text: !dialog.resolved ? "" : (dialog.resolved.problem
                       ? dialog.resolved.problem
                       : qsTr("%1 %2 — will download %3").arg(dialog.resolved.source).arg(dialog.resolved.release).arg(dialog.resolved.chosen))
+                actions: [UqCopyAction { copyText: dialog.resolved && dialog.resolved.problem ? String(dialog.resolved.problem) : "" }]
             }
             QQC2.Label {
                 visible: !!dialog.resolved && dialog.resolved.candidates.length > 1

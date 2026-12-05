@@ -58,6 +58,7 @@ ThemedPage {
             visible: page.error.length > 0
             type: Kirigami.MessageType.Error
             text: page.error
+            actions: [UqCopyAction { copyText: page.error }]
         }
 
         // ---- hero

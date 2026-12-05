@@ -133,6 +133,7 @@ fn main() {
                     "qml/AppGridCard.qml",
                     "qml/AppMenuButton.qml",
                     "qml/SectionCard.qml",
+                    "qml/UqCopyAction.qml",
                     "qml/ThemedPage.qml",
                     "qml/ThemeBindings.qml",
                 ]
