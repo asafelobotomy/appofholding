@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.12.12" date="2026-12-06">
+      <description><p>The New launch profile dialog starts with the keyboard in its name field, and Enter there creates the profile.</p></description>
+    </release>
     <release version="0.12.11" date="2026-12-05">
       <description><p>Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).</p></description>
     </release>

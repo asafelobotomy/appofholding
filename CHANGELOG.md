@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.12
+
+- **New launch profile starts in its name field.** The dialog opened with nothing focused, so typing went nowhere until you clicked the box. The keyboard now starts there, and Enter creates the profile.
+
 ## 0.12.11
 
 - Errors, codes and ids have a Copy to clipboard icon beside them that copies exactly what they say (uQ's uq-copy kit).

@@ -318,9 +318,11 @@ ColumnLayout {
         modal: true
         anchors.centerIn: QQC2.Overlay.overlay
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
+        // The keyboard starts in the name field; Enter there is OK.
+        onOpened: newName.forceActiveFocus()
         contentItem: ColumnLayout {
             QQC2.Label { text: qsTr("Name (lowercase letters, digits and dashes):") }
-            QQC2.TextField { id: newName; Layout.fillWidth: true }
+            QQC2.TextField { id: newName; Layout.fillWidth: true; onAccepted: newProfile.accept() }
             QQC2.Label {
                 text: qsTr("It starts as a copy of the options shown now.")
                 opacity: 0.7
