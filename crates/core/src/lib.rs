@@ -15,6 +15,7 @@ pub mod error;
 pub mod extract;
 #[cfg(any(test, feature = "fixtures"))]
 pub mod fixture;
+pub mod hauler;
 pub mod http;
 pub mod icon;
 pub mod image;

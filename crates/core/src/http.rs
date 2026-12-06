@@ -36,6 +36,16 @@ pub trait Http {
         out: &mut dyn Write,
         progress: &mut dyn FnMut(u64, Option<u64>),
     ) -> Result<()>;
+    /// Offer a whole-file download to Hauler (see [`crate::hauler`]). Test clients never do.
+    fn hand_off(
+        &self,
+        _url: &str,
+        _to: &std::path::Path,
+        _sha256: Option<&str>,
+        _progress: &mut dyn FnMut(u64, Option<u64>),
+    ) -> crate::hauler::Outcome {
+        crate::hauler::Outcome::NotTaken
+    }
 }
 
 pub struct UreqHttp {
@@ -113,6 +123,16 @@ impl UreqHttp {
 }
 
 impl Http for UreqHttp {
+    fn hand_off(
+        &self,
+        url: &str,
+        to: &std::path::Path,
+        sha256: Option<&str>,
+        progress: &mut dyn FnMut(u64, Option<u64>),
+    ) -> crate::hauler::Outcome {
+        crate::hauler::fetch(url, to, sha256, progress)
+    }
+
     fn get(&self, url: &str, headers: &[(&str, &str)]) -> Result<Response> {
         let mut req = self
             .agent
@@ -206,6 +226,8 @@ pub mod fake {
         /// Drop the connection after this many body bytes (first attempt semantics: applies to
         /// every download call).
         pub fail_after: Option<usize>,
+        /// Pretend Hauler takes downloads and saves these bytes.
+        pub hauler: Option<Vec<u8>>,
     }
 
     impl FakeHttp {
@@ -255,6 +277,20 @@ pub mod fake {
     }
 
     impl Http for FakeHttp {
+        fn hand_off(
+            &self,
+            url: &str,
+            to: &std::path::Path,
+            _sha256: Option<&str>,
+            _progress: &mut dyn FnMut(u64, Option<u64>),
+        ) -> crate::hauler::Outcome {
+            let Some(bytes) = &self.hauler else {
+                return crate::hauler::Outcome::NotTaken;
+            };
+            self.requests.lock().unwrap().push(format!("hauler {url}"));
+            std::fs::write(to, bytes).unwrap();
+            crate::hauler::Outcome::Done
+        }
         fn get(&self, url: &str, headers: &[(&str, &str)]) -> Result<Response> {
             let r = self.lookup(url)?;
             // Behave like a server that supports conditional requests.
