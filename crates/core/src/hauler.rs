@@ -64,12 +64,10 @@ fn fetch_with(
     if let Some(sum) = sha256 {
         cmd.arg("--checksum").arg(format!("sha256:{sum}"));
     }
-    let Ok(mut child) = cmd
-        .stdin(Stdio::null())
+    cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-    else {
+        .stderr(Stdio::null());
+    let Ok(mut child) = spawn(&mut cmd) else {
         return Outcome::NotTaken; // not installed
     };
     let mut error = None;
@@ -98,3 +96,18 @@ fn fetch_with(
 
 #[cfg(test)]
 mod tests;
+
+/// Spawn `cmd`, retrying while the program is still open for writing
+/// somewhere (ETXTBSY: a just-written script, while another thread forks).
+fn spawn(cmd: &mut Command) -> std::io::Result<std::process::Child> {
+    let mut tries = 0;
+    loop {
+        match cmd.spawn() {
+            Err(e) if e.raw_os_error() == Some(26) && tries < 20 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            other => return other,
+        }
+    }
+}
