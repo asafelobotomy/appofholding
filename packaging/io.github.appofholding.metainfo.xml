@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.13.0" date="2026-12-06">
+      <description><p>Downloads go through Hauler, uQ's download manager, when it is installed and takes app downloads, so they show in its list with its speed and resume. The published checksum is still checked. Without Hauler, appOFholding downloads as before.</p></description>
+    </release>
     <release version="0.12.12" date="2026-12-06">
       <description><p>The New launch profile dialog starts with the keyboard in its name field, and Enter there creates the profile.</p></description>
     </release>
