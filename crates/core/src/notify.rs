@@ -15,6 +15,8 @@ impl Notifier for NotifySend {
             .args([
                 "--app-name=appofholding",
                 "--icon=system-software-update",
+                // Every notification here is about updates: the sound theme's update sound.
+                "--hint=string:sound-name:software-update-available",
                 "--",
                 title,
                 body,
