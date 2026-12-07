@@ -1,4 +1,4 @@
-//! uq-theme 1.1.0
+//! uq-theme 1.2.0
 //!
 //! uQ's theme tokens (`$XDG_STATE_HOME/uq/theme/tokens.json`, written by uqd) for a Rust app,
 //! and a live follow of that file. Vendor this file unchanged (see uQ's `native/uq-theme/README.md`);
@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 
 /// The version of this file; `check-uq-theme.sh` compares it with the one a repo pins.
-pub const VERSION: &str = "1.1.0";
+pub const VERSION: &str = "1.2.0";
 
 /// The colour tokens every uQ theme defines (see uq-core's `theme.rs`).
 pub const COLORS: [&str; 12] = [
@@ -49,12 +49,19 @@ pub const COLORS: [&str; 12] = [
 const MAX_BYTES: u64 = 256 * 1024;
 
 /// `$<override_var>` when set (tests and screenshots point it at a fixture), else
-/// `$XDG_STATE_HOME/uq/theme/tokens.json`, else `~/.local/state/uq/theme/tokens.json`.
+/// `$XDG_STATE_HOME/uq/theme/tokens.json`, else `~/.local/state/uq/theme/tokens.json`. Inside a
+/// Flatpak (`$FLATPAK_ID` set) the host's: `$HOST_XDG_STATE_HOME`, else `~/.local/state`.
 pub fn tokens_path(override_var: &str) -> Option<PathBuf> {
     if let Some(p) = std::env::var_os(override_var).filter(|p| !p.is_empty()) {
         return Some(PathBuf::from(p));
     }
-    let state = std::env::var_os("XDG_STATE_HOME")
+    let flatpak = std::env::var_os("FLATPAK_ID").is_some_and(|v| !v.is_empty());
+    let var = if flatpak {
+        "HOST_XDG_STATE_HOME"
+    } else {
+        "XDG_STATE_HOME"
+    };
+    let state = std::env::var_os(var)
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))?;
