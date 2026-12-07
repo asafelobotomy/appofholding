@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1
+
+- Security: serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650).
+- uQ kits: uq-theme 1.2.0, which finds uQ's colours from inside a Flatpak too; the Settings page is checked against uQ 0.3.85.
+
 ## 0.13.0
 
 - **Downloads go through Hauler.** When Hauler (uQ's download manager, 0.3.0 or newer) is installed and its "From other apps" setting takes app downloads, AppImage downloads and appOFholding's own updates are handed to it, so they show in Hauler's list as "from appOFholding" with its speed, resume and limits. appOFholding still checks the size and published SHA-256 of what Hauler saved. Without Hauler, or with that setting off, appOFholding downloads as before. `APPOFHOLDING_HAULER=` (empty) turns the hand-off off.
