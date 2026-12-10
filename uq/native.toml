@@ -29,3 +29,7 @@ files = ["crates/gui/src/uqwheel.h", "crates/gui/src/uqwheel_quick.cpp"]
 [uq-copy]
 version = "1.0.0"
 files = ["crates/gui/qml/UqCopyAction.qml"]
+
+[uq-handoff]
+version = "1.0.0"
+files = ["crates/core/src/uq_handoff.rs"]

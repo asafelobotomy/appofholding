@@ -9,6 +9,8 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+use crate::uq_handoff::{self, FetchEvent, FetchOutcome};
+
 /// What happened to a download offered to Hauler.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
@@ -27,11 +29,7 @@ const SOURCE: &str = "appofholding";
 
 /// The `hauler` program: `APPOFHOLDING_HAULER` (empty turns hand-off off), else `hauler` on PATH.
 fn program() -> Option<String> {
-    match std::env::var("APPOFHOLDING_HAULER") {
-        Ok(p) if p.is_empty() => None,
-        Ok(p) => Some(p),
-        Err(_) => Some("hauler".into()),
-    }
+    uq_handoff::hauler_program("APPOFHOLDING_HAULER")
 }
 
 /// Offer `url` to Hauler, to be saved at `to`. `sha256` (hex) is checked by Hauler too.
@@ -56,14 +54,7 @@ fn fetch_with(
         return Outcome::NotTaken;
     };
     let mut cmd = Command::new(program);
-    cmd.arg("fetch")
-        .arg(url)
-        .arg("--to")
-        .arg(to)
-        .args(["--from", SOURCE, "--json"]);
-    if let Some(sum) = sha256 {
-        cmd.arg("--checksum").arg(format!("sha256:{sum}"));
-    }
+    cmd.args(uq_handoff::fetch_args(url, to, SOURCE, sha256));
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
@@ -73,24 +64,20 @@ fn fetch_with(
     let mut error = None;
     if let Some(out) = child.stdout.take() {
         for line in BufReader::new(out).lines().map_while(|l| l.ok()) {
-            let Ok(v) = serde_json::from_str::<serde_json::Value>(&line) else {
-                continue;
-            };
-            match v["event"].as_str() {
-                Some("progress") => {
-                    progress(v["received"].as_u64().unwrap_or(0), v["size"].as_u64())
-                }
-                Some("failed") => error = v["error"].as_str().map(str::to_owned),
-                _ => {}
+            match uq_handoff::read_fetch_line(&line) {
+                FetchEvent::Progress { received, size } => progress(received, size),
+                FetchEvent::Failed(e) => error = Some(e),
+                FetchEvent::Other => {}
             }
         }
     }
-    match child.wait().ok().and_then(|s| s.code()) {
-        Some(0) => Outcome::Done,
-        Some(3) => Outcome::Cancelled,
-        Some(1) => Outcome::Failed(error.unwrap_or_else(|| "Hauler couldn't download it".into())),
-        // 2 is "not taken", and also what a Hauler without `fetch` (before 0.3) answers.
-        _ => Outcome::NotTaken,
+    match uq_handoff::fetch_outcome(child.wait().ok().and_then(|s| s.code()), error) {
+        FetchOutcome::Done => Outcome::Done,
+        FetchOutcome::Cancelled => Outcome::Cancelled,
+        FetchOutcome::Failed(e) => {
+            Outcome::Failed(e.unwrap_or_else(|| "Hauler couldn't download it".into()))
+        }
+        FetchOutcome::NotTaken => Outcome::NotTaken,
     }
 }
 

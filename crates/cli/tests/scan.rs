@@ -209,7 +209,7 @@ fn a_missing_scanner_is_an_error_on_the_row_not_a_crash() {
         doc["results"][0]["detail"]
             .as_str()
             .unwrap()
-            .contains("not installed"),
+            .contains("isn't installed"),
         "{doc}"
     );
 }
