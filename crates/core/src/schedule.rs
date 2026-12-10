@@ -43,7 +43,9 @@ impl Interval {
 pub fn service_text(exec_bin: &Path) -> String {
     format!(
         "[Unit]\nDescription=appofholding: check AppImages for updates\nAfter=network-online.target\n\n\
-         [Service]\nType=oneshot\nExecStart={} update --scheduled\nNice=10\n",
+         [Service]\nType=oneshot\nExecStart={} update --scheduled\n\
+         # uQ's convention for background jobs: CPU and disk time only when nothing else wants it.\n\
+         Slice=background.slice\nNice=19\nCPUWeight=idle\nIOSchedulingClass=idle\nMemoryHigh=1G\n",
         quote_exec_arg(&exec_bin.to_string_lossy())
     )
 }
@@ -76,6 +78,25 @@ pub fn write_units(dirs: &Dirs, exec_bin: &Path, interval: Interval) -> Result<(
     write_atomic(&svc, service_text(exec_bin).as_bytes())?;
     write_atomic(&timer, timer_text(interval).as_bytes())?;
     Ok((svc, timer))
+}
+
+/// Rewrites an installed service unit written by an older appOFholding (say, before the
+/// background-job settings), so a scheduled run brings its own unit up to date. True when it
+/// changed; systemd reads it on the next run.
+pub fn refresh_service(dirs: &Dirs, exec_bin: &Path) -> Result<bool> {
+    let (svc, _) = unit_paths(dirs);
+    let Ok(old) = fs::read_to_string(&svc) else {
+        return Ok(false);
+    };
+    let new = service_text(exec_bin);
+    if !exec_bin.is_absolute() || old == new || !old.contains(" update --scheduled") {
+        return Ok(false);
+    }
+    write_atomic(&svc, new.as_bytes())?;
+    if dirs.refresh_caches {
+        systemctl(&["daemon-reload"]);
+    }
+    Ok(true)
 }
 
 /// The interval of the installed timer, read back from its `OnCalendar=` line; `None` when the
@@ -166,6 +187,28 @@ mod tests {
         );
         assert_eq!(Interval::parse("daily"), Some(Interval::Daily));
         assert_eq!(Interval::parse("yearly"), None);
+    }
+
+    #[test]
+    fn old_service_unit_is_refreshed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dirs = Dirs::with_root(tmp.path());
+        let exe = Path::new("/usr/bin/appofholding");
+        assert!(!refresh_service(&dirs, exe).unwrap(), "nothing installed");
+        let (svc, _) = write_units(&dirs, exe, Interval::Daily).unwrap();
+        assert!(!refresh_service(&dirs, exe).unwrap(), "already current");
+        let old = "[Service]\nType=oneshot\nExecStart=/usr/bin/appofholding update --scheduled\nNice=10\n";
+        fs::write(&svc, old).unwrap();
+        assert!(refresh_service(&dirs, exe).unwrap());
+        let now = fs::read_to_string(&svc).unwrap();
+        assert!(
+            now.contains("Slice=background.slice") && now.contains("CPUWeight=idle"),
+            "{now}"
+        );
+        assert!(
+            now.contains("IOSchedulingClass=idle") && now.contains("Nice=19"),
+            "{now}"
+        );
     }
 
     #[test]

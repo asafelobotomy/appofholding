@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.13.2" date="2026-12-10">
+      <description><p>The scheduled update check runs as a background job: CPU and disk time only when nothing else needs it, and a memory ceiling. An existing schedule picks this up on its next run.</p></description>
+    </release>
     <release version="0.13.1" date="2026-12-07">
       <description><p>Security update of the serde_json library (RUSTSEC-2026-0649, RUSTSEC-2026-0650). appOFholding follows uQ's theme kit 1.2.0.</p></description>
     </release>

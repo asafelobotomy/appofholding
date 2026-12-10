@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2
+
+- **Update checks stay out of your way.** The scheduled check now runs in the background slice with idle CPU and disk priority (`CPUWeight=idle`, `Nice=19`, `IOSchedulingClass=idle`) and `MemoryHigh=1G`, uQ's shared setting for background jobs. An existing schedule rewrites its own unit on its next run.
+
 ## 0.13.1
 
 - Security: serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650).

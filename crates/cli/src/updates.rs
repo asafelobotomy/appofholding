@@ -152,6 +152,10 @@ pub(crate) fn update_cmd(cmd: Cmd) -> Result<()> {
     }
     let http = UreqHttp::new();
     if scheduled {
+        if let Ok(exe) = std::env::current_exe() {
+            // Best effort: an old unit only misses the background-job settings.
+            let _ = appofholding_core::schedule::refresh_service(&lib.dirs, &exe);
+        }
         for o in lib.run_scheduled(&http, &NotifySend)? {
             println!("{}", describe_outcome(&o));
         }
