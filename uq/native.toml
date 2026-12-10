@@ -37,3 +37,7 @@ files = ["crates/core/src/uq_handoff.rs"]
 [uq-page]
 version = "1.0.0"
 files = ["uq/pages/appimages/uq-page.js"]
+
+[uq-aur]
+version = "1.0.0"
+files = ["scripts/aur-files.sh"]
