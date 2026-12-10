@@ -36,6 +36,9 @@ pub mod suggest;
 pub mod updates;
 pub mod uq_diag;
 pub mod uq_fs;
+// uQ's uq-handoff kit (vendored unchanged): oysterAV's and hauler's contracts.
+#[rustfmt::skip]
+pub mod uq_handoff;
 pub mod version;
 
 pub use db::{AppRecord, SourceRecord};

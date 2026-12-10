@@ -16,16 +16,15 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::library::Library;
+use crate::uq_handoff::{self, ScanAnswer};
 
-const DEFAULT_CLI: &str = "/usr/bin/oyst-cli";
 const MODE: &str = "scan-mode";
 /// oysterAV runs one job at a time; when it is busy, ask again this often, this many times.
-const BUSY_DELAY: Duration = Duration::from_secs(5);
-const BUSY_TRIES: u32 = 60;
+const BUSY_DELAY: Duration = uq_handoff::OYST_BUSY_DELAY;
+const BUSY_TRIES: u32 = uq_handoff::OYST_BUSY_TRIES;
 
 /// What appOFholding does with oysterAV.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -96,7 +95,7 @@ fn now() -> i64 {
 
 /// `$APPOFHOLDING_OYST_CLI` (for tests and odd installs), else `/usr/bin/oyst-cli`.
 pub fn oyst_cli() -> PathBuf {
-    std::env::var_os("APPOFHOLDING_OYST_CLI").map_or_else(|| DEFAULT_CLI.into(), PathBuf::from)
+    uq_handoff::oyst_cli("APPOFHOLDING_OYST_CLI")
 }
 
 /// One run of `oyst-cli`, read.
@@ -107,51 +106,13 @@ enum Answer {
     Busy,
 }
 
+/// Reads the result line and the exit code (uQ's uq-handoff kit).
 fn read_answer(code: Option<i32>, stdout: &str, stderr: &str) -> Answer {
-    if code == Some(3) {
-        return Answer::Busy;
-    }
-    let result = stdout
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .rfind(|v| v.get("event").and_then(Value::as_str) == Some("result"));
-    let Some(result) = result else {
-        let why = stderr
-            .lines()
-            .find(|l| !l.trim().is_empty())
-            .unwrap_or("oysterAV gave no result");
-        return Answer::Done(ScanState::Error, why.trim().chars().take(300).collect());
-    };
-    let mut threats: Vec<&str> = Vec::new();
-    for f in result
-        .get("findings")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-    {
-        let name = f
-            .get("threat_name")
-            .and_then(Value::as_str)
-            .unwrap_or("unknown threat");
-        if !threats.contains(&name) {
-            threats.push(name);
-        }
-    }
-    if !threats.is_empty() {
-        return Answer::Done(ScanState::Threat, threats.join(", "));
-    }
-    let problem = result
-        .get("pack_errors")
-        .and_then(Value::as_array)
-        .and_then(|e| e.first())
-        .and_then(|e| e.get("error").and_then(Value::as_str));
-    match (problem, result.get("clean").and_then(Value::as_bool), code) {
-        (Some(p), _, _) => Answer::Done(ScanState::Error, p.chars().take(300).collect()),
-        (None, Some(true), Some(0)) => Answer::Done(ScanState::Clean, String::new()),
-        _ => Answer::Done(
-            ScanState::Error,
-            "oysterAV could not finish the scan".into(),
-        ),
+    match uq_handoff::read_scan(code, stdout, stderr) {
+        ScanAnswer::Busy => Answer::Busy,
+        ScanAnswer::Clean => Answer::Done(ScanState::Clean, String::new()),
+        a @ ScanAnswer::Threats(_) => Answer::Done(ScanState::Threat, a.threat_names()),
+        ScanAnswer::Failed(why) => Answer::Done(ScanState::Error, why),
     }
 }
 
@@ -171,7 +132,7 @@ pub fn scan_with(cli: &Path, path: &Path, busy_delay: Duration, tries: u32) -> (
         return err("the file is not there");
     }
     if !cli.exists() {
-        return err("oysterAV is not installed (oyst-cli not found)");
+        return err(uq_handoff::OYST_MISSING);
     }
     for attempt in 0..tries.max(1) {
         let out = match Command::new(cli)
@@ -309,7 +270,7 @@ mod tests {
             1,
         );
         assert_eq!(s, ScanState::Error);
-        assert!(d.contains("not installed"), "{d}");
+        assert!(d.contains("isn't installed"), "{d}");
         let (_, d) = scan_with(
             Path::new("/bin/true"),
             Path::new("/nonexistent/file"),

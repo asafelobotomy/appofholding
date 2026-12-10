@@ -29,3 +29,15 @@ files = ["crates/gui/src/uqwheel.h", "crates/gui/src/uqwheel_quick.cpp"]
 [uq-copy]
 version = "1.0.0"
 files = ["crates/gui/qml/UqCopyAction.qml"]
+
+[uq-handoff]
+version = "1.0.0"
+files = ["crates/core/src/uq_handoff.rs"]
+
+[uq-page]
+version = "1.0.0"
+files = ["uq/pages/appimages/uq-page.js"]
+
+[uq-aur]
+version = "1.0.0"
+files = ["scripts/aur-files.sh"]
