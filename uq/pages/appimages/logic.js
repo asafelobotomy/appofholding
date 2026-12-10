@@ -1,4 +1,5 @@
 .pragma library
+.import "uq-page.js" as UqPage
 // The AppImages page's pure logic: no Qt calls, so Node can test it (tests/uq/logic.test.mjs).
 // Everything `appofholding` prints is untrusted: it is read defensively, a wrong type becomes an
 // empty or "couldn't read" result, lists are capped and strings are cut. The words are the
@@ -62,7 +63,7 @@ function cut(text, limit) {
 }
 
 function plural(n, one, many) {
-    return n + " " + (n === 1 ? one : many);
+    return UqPage.plural(n, one, many);
 }
 
 /// Why `args` can't be sent to `command`, or "" when they can. uQ checks the same patterns; this
@@ -84,7 +85,7 @@ function argsProblem(command, args) {
 // ---- results
 
 function isCancelled(result) {
-    return !!result && result.cancelled === true;
+    return UqPage.isCancelled(result);
 }
 
 /// A JSON command's answer as {ok, error, output}: the envelope when there is one, else the
@@ -168,12 +169,7 @@ function versionsView(result) {
 }
 
 function withNote(notes, key, note) {
-    const next = Object.assign({}, notes);
-    if (note === null || note === undefined)
-        delete next[key];
-    else
-        next[key] = note;
-    return next;
+    return UqPage.withNote(notes, key, note);
 }
 
 // ---- the library
