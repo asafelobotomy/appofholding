@@ -67,6 +67,7 @@ ColumnLayout {
         SettingRow {
             settingId: "schedule"
             label: "Check in the background"
+            iconName: "chronometer"
             highlight: section.host ? section.host.highlight : ""
             Layout.fillWidth: true
 
@@ -98,6 +99,7 @@ ColumnLayout {
         SettingRow {
             settingId: "keep-versions"
             label: "Previous versions to keep"
+            iconName: "document-revert"
             highlight: section.host ? section.host.highlight : ""
             Layout.fillWidth: true
 
@@ -139,6 +141,7 @@ ColumnLayout {
         SettingRow {
             settingId: "policy"
             label: "Update policy for new apps"
+            iconName: "system-software-update"
             highlight: section.host ? section.host.highlight : ""
             Layout.fillWidth: true
 
@@ -180,6 +183,7 @@ ColumnLayout {
         SettingRow {
             settingId: "sandbox"
             label: "Sandbox for new apps"
+            iconName: "security-medium"
             highlight: section.host ? section.host.highlight : ""
             Layout.fillWidth: true
 
@@ -217,6 +221,7 @@ ColumnLayout {
         SettingRow {
             settingId: "scan"
             label: "Scan AppImages with oysterAV"
+            iconName: "security-high"
             highlight: section.host ? section.host.highlight : ""
             Layout.fillWidth: true
 
@@ -243,19 +248,6 @@ ColumnLayout {
             host: section.host
             noteKey: "pref:scan"
             Layout.fillWidth: true
-        }
-    }
-
-    SettingsCard {
-        title: "More in appOFholding"
-        iconName: "io.github.appofholding"
-        help: "Appearance, the library folder, the tray and each app's launch options and sandbox are in its own window."
-        Layout.fillWidth: true
-
-        QQC2.Button {
-            text: "Open appOFholding"
-            icon.name: "window-new"
-            onClicked: section.host.ctx.openApp("io.github.appofholding.desktop")
         }
     }
 }
