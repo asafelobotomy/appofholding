@@ -148,6 +148,13 @@ SettingsPage {
         }
     }
 
+    headerItems: [
+        QQC2.Button {
+            text: "Open appOFholding"
+            onClicked: page.ctx.openApp("io.github.appofholding.desktop")
+        }
+    ]
+
     SettingsTab {
         title: "Overview"
         iconName: "view-list-details"
@@ -162,6 +169,7 @@ SettingsPage {
             SettingRow {
                 settingId: "updates"
                 label: Logic.summary(page.library)
+                iconName: "system-software-update"
                 highlight: page.highlight
                 Layout.fillWidth: true
 
@@ -261,12 +269,14 @@ SettingsPage {
             SettingRow {
                 settingId: "apps"
                 label: page.library !== null && page.library.problem === "" ? Logic.plural(page.library.apps.length, "AppImage", "AppImages") : "AppImages"
+                iconName: "applications-all"
                 highlight: page.highlight
                 Layout.fillWidth: true
             }
             SettingRow {
                 settingId: "add"
                 label: "Add an AppImage from a link"
+                iconName: "list-add"
                 highlight: page.highlight
                 Layout.fillWidth: true
 
