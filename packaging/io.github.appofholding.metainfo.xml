@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.13.3" date="2026-12-11">
+      <description><p>An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.</p></description>
+    </release>
     <release version="0.13.2" date="2026-12-10">
       <description><p>The scheduled update check runs as a background job: CPU and disk time only when nothing else needs it, and a memory ceiling. An existing schedule picks this up on its next run.</p></description>
     </release>
