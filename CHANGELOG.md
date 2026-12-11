@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.13.3] - 2026-12-11
+
+- **Settings page looks like uQ's own.** An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.
+
 ## 0.13.2
 
 - **Update checks stay out of your way.** The scheduled check now runs in the background slice with idle CPU and disk priority (`CPUWeight=idle`, `Nice=19`, `IOSchedulingClass=idle`) and `MemoryHigh=1G`, uQ's shared setting for background jobs. An existing schedule rewrites its own unit on its next run.
