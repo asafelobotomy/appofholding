@@ -1,2 +1,5 @@
 /target
 /crates/*/target
+
+# Written by cxx-qt-build on every build, with this checkout's path
+.qmlls.ini
