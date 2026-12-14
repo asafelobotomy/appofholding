@@ -36,6 +36,7 @@ Rectangle {
     Keys.onEnterPressed: applicationWindow().openApp(app.id)
 
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+    // uq-nav: Tab reaches the card; Return or Enter opens it (Keys above)
     TapHandler { onTapped: applicationWindow().openApp(card.app.id) }
 
     // Keyboard focus ring

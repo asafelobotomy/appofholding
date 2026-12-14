@@ -83,6 +83,7 @@ Item {
             color: widget.ctx ? widget.ctx.Theme.accent : "blue"
         }
     }
+    // uq-nav: uQ's bar walk (Super+B or a controller) reaches it
     MouseArea {
         id: mouse
         anchors.fill: parent
