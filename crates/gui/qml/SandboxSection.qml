@@ -92,6 +92,7 @@ ColumnLayout {
                     Keys.onSpacePressed: sec.setLevel(modelData.key)
 
                     HoverHandler { id: tileHover; cursorShape: tile.available ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                    // uq-nav: Tab reaches the tile; Space picks it (Keys above)
                     TapHandler { onTapped: sec.setLevel(tile.modelData.key) }
 
                     ColumnLayout {
