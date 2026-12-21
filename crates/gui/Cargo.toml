@@ -20,6 +20,8 @@ serde_json = "1"
 
 [build-dependencies]
 cxx-qt-build = "0.10.0"
+# Only here so Dependabot moves it with cxx: the two must be the same release or the bridge does not link.
+cxx-gen = "0.7"
 
 [dev-dependencies]
 hex = "0.4.3"
