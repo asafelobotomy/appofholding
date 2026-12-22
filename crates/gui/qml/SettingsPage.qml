@@ -27,6 +27,19 @@ ThemedPage {
     readonly property var desk: win.desk
     readonly property bool trayOn: desk.tray === true
     readonly property bool wayland: Qt.platform.pluginName.indexOf("wayland") >= 0
+    readonly property var deskStandard: desk.defaults || ({})
+    function onOff(on) {
+        return on ? qsTr("On") : qsTr("Off")
+    }
+    // A line for one tray or startup setting.
+    component DeskLine: SettingLine {
+        property string key
+        value: page.desk[key]
+        standard: page.deskStandard[key]
+        defaultText: page.onOff(standard)
+        onPutBack: page.saveDesk(key, standard)
+    }
+
     function openApplyAll() {
         applyAll.open()
     }
@@ -34,6 +47,7 @@ ThemedPage {
     function saveDesk(key, value) {
         var d = Object.assign({}, win.desk)
         delete d.error
+        delete d.defaults
         d[key] = value
         var err = backend.setDesktopSettings(JSON.stringify(d))
         if (err) win.showPassiveNotification(err, "long")
@@ -42,6 +56,7 @@ ThemedPage {
 
     // Library-wide defaults (kept in the library, so the CLI and the timer follow them too).
     readonly property var defs: win.libDefaults
+    readonly property var defsStandard: defs.defaults || ({})
     function saveDefault(key, value) {
         var d = {}
         d[key] = value
@@ -82,15 +97,27 @@ ThemedPage {
                 title: qsTr("Appearance")
                 iconName: "preferences-desktop-color"
                 subtitle: qsTr("Changes apply the next time appOFholding starts.")
-                QQC2.ComboBox {
-                    Layout.fillWidth: true
-                    Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-                    model: Themes.labels
-                    currentIndex: Math.max(0, Themes.names.indexOf(page.win.themeName))
-                    Accessible.name: qsTr("Colour theme")
-                    onActivated: {
-                        var err = page.backend.setTheme(Themes.names[currentIndex])
+                SettingLine {
+                    id: themeLine
+                    // The choice made here, which the window only wears after a restart.
+                    property string chosen: page.win.themeName
+                    function choose(name) {
+                        var err = page.backend.setTheme(name)
+                        if (!err) chosen = name
                         page.win.showPassiveNotification(err || qsTr("Restart appOFholding to see the new theme."))
+                    }
+                    value: chosen
+                    standard: Themes.names[0]
+                    defaultText: Themes.labels[0]
+                    settingName: qsTr("Colour theme")
+                    onPutBack: choose(standard)
+                    QQC2.ComboBox {
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+                        model: Themes.labels
+                        currentIndex: Math.max(0, Themes.names.indexOf(themeLine.chosen))
+                        Accessible.name: themeLine.settingName
+                        onActivated: (i) => themeLine.choose(Themes.names[i])
                     }
                 }
             }
@@ -119,19 +146,25 @@ ThemedPage {
                 title: qsTr("Adding AppImages")
                 iconName: "list-add"
                 subtitle: qsTr("What happens to an AppImage you drop on the window or open with appOFholding. Files already in the library folder are always just added.")
-                QQC2.ComboBox {
-                    readonly property var keys: ["ask", "move", "copy", "in-place"]
-                    Layout.fillWidth: true
-                    Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-                    model: [
-                        qsTr("Ask each time"),
-                        qsTr("Move it into the library folder"),
-                        qsTr("Copy it into the library folder"),
-                        qsTr("Leave it where it is")
-                    ]
-                    currentIndex: Math.max(0, keys.indexOf(page.desk.dropAction))
-                    onActivated: (i) => page.saveDesk("dropAction", keys[i])
-                    Accessible.name: qsTr("Adding AppImages")
+                DeskLine {
+                    key: "dropAction"
+                    defaultText: dropBox.model[0]
+                    settingName: qsTr("Adding AppImages")
+                    QQC2.ComboBox {
+                        id: dropBox
+                        readonly property var keys: ["ask", "move", "copy", "in-place"]
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+                        model: [
+                            qsTr("Ask each time"),
+                            qsTr("Move it into the library folder"),
+                            qsTr("Copy it into the library folder"),
+                            qsTr("Leave it where it is")
+                        ]
+                        currentIndex: Math.max(0, keys.indexOf(page.desk.dropAction))
+                        onActivated: (i) => page.saveDesk("dropAction", keys[i])
+                        Accessible.name: qsTr("Adding AppImages")
+                    }
                 }
             }
         }
@@ -164,20 +197,28 @@ ThemedPage {
                 title: qsTr("System tray")
                 iconName: "preferences-desktop-notification"
                 subtitle: qsTr("Keep appOFholding running in the background so it can tell you when an app has a new version.")
-                QQC2.Switch {
-                    text: qsTr("Show an icon in the system tray")
-                    checked: page.trayOn
-                    onToggled: page.saveDesk("tray", checked)
+                DeskLine {
+                    key: "tray"
+                    settingName: qsTr("Show an icon in the system tray")
+                    QQC2.Switch {
+                        text: qsTr("Show an icon in the system tray")
+                        checked: page.trayOn
+                        onToggled: page.saveDesk("tray", checked)
+                    }
                 }
                 ColumnLayout {
                     Layout.leftMargin: Kirigami.Units.gridUnit
                     Layout.fillWidth: true
                     enabled: page.trayOn
                     spacing: 0
-                    Check {
-                        text: qsTr("Close to the tray")
-                        checked: page.desk.closeToTray === true
-                        onToggled: page.saveDesk("closeToTray", checked)
+                    DeskLine {
+                        key: "closeToTray"
+                        settingName: qsTr("Close to the tray")
+                        Check {
+                            text: qsTr("Close to the tray")
+                            checked: page.desk.closeToTray === true
+                            onToggled: page.saveDesk("closeToTray", checked)
+                        }
                     }
                     QQC2.Label {
                         text: qsTr("Keeps running when the window is closed.")
@@ -188,11 +229,15 @@ ThemedPage {
                         Layout.leftMargin: Kirigami.Units.gridUnit * 1.5
                     }
                     // Wayland never tells a window it was minimised, so the choice would do nothing.
-                    Check {
+                    DeskLine {
                         visible: !page.wayland
-                        text: qsTr("Minimise to the tray")
-                        checked: page.desk.minimiseToTray === true
-                        onToggled: page.saveDesk("minimiseToTray", checked)
+                        key: "minimiseToTray"
+                        settingName: qsTr("Minimise to the tray")
+                        Check {
+                            text: qsTr("Minimise to the tray")
+                            checked: page.desk.minimiseToTray === true
+                            onToggled: page.saveDesk("minimiseToTray", checked)
+                        }
                     }
                 }
             }
@@ -200,17 +245,25 @@ ThemedPage {
             SectionCard {
                 title: qsTr("Startup")
                 iconName: "system-run"
-                QQC2.Switch {
-                    text: qsTr("Launch when I log in")
-                    checked: page.desk.autostart === true
-                    onToggled: page.saveDesk("autostart", checked)
+                DeskLine {
+                    key: "autostart"
+                    settingName: qsTr("Launch when I log in")
+                    QQC2.Switch {
+                        text: qsTr("Launch when I log in")
+                        checked: page.desk.autostart === true
+                        onToggled: page.saveDesk("autostart", checked)
+                    }
                 }
-                Check {
+                DeskLine {
                     Layout.leftMargin: Kirigami.Units.gridUnit
-                    text: qsTr("Start hidden in the tray")
-                    enabled: page.trayOn && page.desk.autostart === true
-                    checked: page.desk.startInTray === true
-                    onToggled: page.saveDesk("startInTray", checked)
+                    key: "startInTray"
+                    settingName: qsTr("Start hidden in the tray")
+                    Check {
+                        text: qsTr("Start hidden in the tray")
+                        enabled: page.trayOn && page.desk.autostart === true
+                        checked: page.desk.startInTray === true
+                        onToggled: page.saveDesk("startInTray", checked)
+                    }
                 }
             }
         }

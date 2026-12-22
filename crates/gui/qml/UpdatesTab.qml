@@ -36,9 +36,17 @@ ColumnLayout {
             }
         }
 
-        RowLayout {
+        SettingLine {
             enabled: !scheduleCard.busy
-            spacing: Kirigami.Units.largeSpacing
+            // How often only counts while the timer is on, so the switch is what is marked.
+            value: tab.host.scheduled
+            standard: false
+            defaultText: tab.host.onOff(false)
+            settingName: sw.text
+            onPutBack: {
+                scheduleCard.busy = true
+                tab.host.backend.start("scheduleRemove", "", "", "", "")
+            }
             QQC2.Switch {
                 id: sw
                 text: qsTr("Check in the background")
@@ -73,11 +81,18 @@ ColumnLayout {
         title: qsTr("While appOFholding runs")
         iconName: "notifications"
         subtitle: qsTr("With the tray icon on, appOFholding also checks every few hours itself and announces each new version once, for apps set to “Tell me”.")
-        Check {
-            text: qsTr("Notify me about new app versions")
-            enabled: tab.host.trayOn
-            checked: tab.host.desk.notifyUpdates === true
-            onToggled: tab.host.saveDesk("notifyUpdates", checked)
+        SettingLine {
+            value: tab.host.desk.notifyUpdates
+            standard: tab.host.deskStandard.notifyUpdates
+            defaultText: tab.host.onOff(standard)
+            onPutBack: tab.host.saveDesk("notifyUpdates", standard)
+            settingName: qsTr("Notify me about new app versions")
+            Check {
+                text: qsTr("Notify me about new app versions")
+                enabled: tab.host.trayOn
+                checked: tab.host.desk.notifyUpdates === true
+                onToggled: tab.host.saveDesk("notifyUpdates", checked)
+            }
         }
         RowLayout {
             visible: !tab.host.trayOn
@@ -101,8 +116,16 @@ ColumnLayout {
         title: qsTr("Going back")
         iconName: "edit-undo"
         subtitle: qsTr("Each update keeps the versions it replaces, so you can roll back if a new one misbehaves. Lowering the number deletes the extra ones now.")
-        RowLayout {
-            spacing: Kirigami.Units.largeSpacing
+        SettingLine {
+            value: tab.host.defs.keepVersions
+            standard: tab.host.defsStandard.keepVersions
+            defaultText: standard !== undefined ? String(standard) : ""
+            settingName: keepBox.Accessible.name
+            onPutBack: {
+                keepTimer.stop()
+                tab.host.saveDefault("keepVersions", standard)
+                keepBox.value = Qt.binding(() => tab.host.defs.keepVersions)
+            }
             QQC2.Label { text: qsTr("Previous versions to keep:") }
             QQC2.SpinBox {
                 id: keepBox

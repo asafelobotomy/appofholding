@@ -1,4 +1,4 @@
-//! uq-theme 1.2.0
+//! uq-theme 1.3.0
 //!
 //! uQ's theme tokens (`$XDG_STATE_HOME/uq/theme/tokens.json`, written by uqd) for a Rust app,
 //! and a live follow of that file. Vendor this file unchanged (see uQ's `native/uq-theme/README.md`);
@@ -8,7 +8,8 @@
 //! singleton reads:
 //!
 //! `{present, name, variant, colors{bg, surface, ...}, radius, gapIn, gapOut, borderWidth,
-//!   fontUi, fontMono, fontSize, iconTheme, motion{fast, base, slow, reduce}}`
+//!   fontUi, fontMono, fontSize, iconTheme, motion{fast, base, slow, reduce},
+//!   highlightChanged}`
 //!
 //! `motion` (1.1.0) is in ms and all 0 when the user turned on Reduce motion; a uQ older than
 //! 0.3.36 writes none, so it is uQ's defaults (100, 140, 220) then.
@@ -27,7 +28,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 
 /// The version of this file; `check-uq-theme.sh` compares it with the one a repo pins.
-pub const VERSION: &str = "1.2.0";
+pub const VERSION: &str = "1.3.0";
 
 /// The colour tokens every uQ theme defines (see uq-core's `theme.rs`).
 pub const COLORS: [&str; 12] = [
@@ -132,6 +133,7 @@ pub fn parse(text: &str) -> Value {
             "slow": ms("slow", 220),
             "reduce": reduce,
         },
+        "highlightChanged": t["highlight_changed"].as_bool() != Some(false),
     })
 }
 
@@ -320,6 +322,16 @@ mod tests {
     fn silly_numbers_are_clamped() {
         let t = parse(&tokens("#ffffff").replace("\"radius\":10", "\"radius\":500"));
         assert_eq!(t["radius"], 32);
+    }
+
+    #[test]
+    fn changed_settings_are_highlighted_unless_uq_says_not() {
+        let mut v: Value = serde_json::from_str(&tokens("#ffffff")).unwrap();
+        assert_eq!(parse(&v.to_string())["highlightChanged"], true);
+        v["highlight_changed"] = json!(false);
+        assert_eq!(parse(&v.to_string())["highlightChanged"], false);
+        v["highlight_changed"] = json!("no");
+        assert_eq!(parse(&v.to_string())["highlightChanged"], true);
     }
 
     #[test]

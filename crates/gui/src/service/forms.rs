@@ -125,7 +125,15 @@ pub fn preview(lib: &Library, id: &str, profile: &str) -> Res<String> {
 /// The settings that apply to every app: {policy, keepVersions, maxKeepVersions, sandbox, scan}.
 pub fn library_defaults(lib: &Library) -> Res<Value> {
     let d = lib.defaults().map_err(e)?;
+    let standard = appofholding_core::defaults::Defaults::default();
     Ok(json!({
+        // What each starts as, so the settings page can mark the ones that were changed.
+        "defaults": {
+            "policy": standard.policy.as_str(),
+            "keepVersions": standard.keep_versions,
+            "sandbox": standard.sandbox.as_str(),
+            "scan": appofholding_core::scan::ScanMode::default().as_str(),
+        },
         "policy": d.policy.as_str(),
         "keepVersions": d.keep_versions,
         "maxKeepVersions": appofholding_core::defaults::MAX_KEEP_VERSIONS,

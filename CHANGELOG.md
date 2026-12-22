@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.13.5
 
 - Every problem this app can report has a way out in uQ's Settings › Problems: a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+- **Changed settings stand out.** In Settings, here and on the AppImages page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back. uQ's highlight button in Settings turns the marks off everywhere.
 
 ## 0.13.4
 

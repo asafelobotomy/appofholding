@@ -50,6 +50,8 @@ pub fn palette_from(text: &str) -> Option<Value> {
         "negative": g("error", "text"),
         "variant": v.get("variant").and_then(Value::as_str).unwrap_or("dark"),
         "icons": v.pointer("/icons/theme").and_then(Value::as_str).unwrap_or(""),
+        // uQ's switch for marking settings that aren't at their default; older uQ has none.
+        "highlightChanged": v.get("highlight_changed").and_then(Value::as_bool).unwrap_or(true),
     }))
 }
 
