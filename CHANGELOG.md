@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Every problem this app can report has a way out in uQ's Settings › Problems (uQ 0.3.110): a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+
 ## 0.13.4
 
 - **Settings page looks like uQ's own.** The 0.13.4 release carries the Settings page change, since the last one stopped before publishing (its changelog heading was in the wrong form).
