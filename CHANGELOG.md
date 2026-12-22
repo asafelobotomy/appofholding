@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.6
+
+- Every problem this app can report has a way out in uQ's Settings › Problems: a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
+
 ## 0.13.5
 
 - **The window opens faster.** The add, import, update and restart dialogs are built when you first open them, not while the window starts. In our tests the window's first picture came in about half the time.

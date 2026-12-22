@@ -9,6 +9,8 @@ severity = "error"
 title = "appOFholding's window couldn't hand over to its command"
 means = "The appOFholding window was asked to run or update an AppImage, but couldn't start the appofholding command to do it, so nothing happened."
 fix = "Reinstall appOFholding: /usr/bin/appofholding should sit next to appofholding-gui."
+page = "appimages"
+command = "bindleup"
 
 [[code]]
 id = "APPOFHOLDING-002"
@@ -16,3 +18,6 @@ severity = "error"
 title = "An AppImage couldn't be run or updated"
 means = "appOFholding was started from uQ (the launcher or a widget) and the command failed: the message says why, such as an AppImage that is missing, couldn't be unpacked or was refused by its sandbox."
 fix = "Open appOFholding and check that app, or run the same `appofholding` command in a terminal to see the full message."
+page = "appimages"
+run = ["uqctl", "launch", "io.github.appofholding"]
+button = "Open appOFholding"
