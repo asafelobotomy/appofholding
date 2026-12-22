@@ -58,7 +58,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install toolchain
-        run: pacman -Syu --noconfirm base-devel git rust cmake qt6-base qt6-declarative qt6-svg kirigami
+        run: pacman -Syu --noconfirm base-devel git rust cmake qt6-base qt6-declarative qt6-svg kirigami python xorg-server-xvfb dbus
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -70,6 +70,9 @@ jobs:
           if nm -D --undefined-only target/debug/appofholding-gui | grep Qt_6_PRIVATE_API; then
             echo "::error::appofholding-gui uses private Qt symbols (see crates/gui/build.rs)"; exit 1
           fi
+      # uQ's uq-speed kit: the window opens fast, rests while idle, and quits.
+      - name: Opens fast, rests, quits
+        run: python3 scripts/check-uq-speed.py -- target/debug/appofholding-gui
       - name: QML lint
         run: /usr/lib/qt6/bin/qmllint crates/gui/qml/*.qml || true
 
