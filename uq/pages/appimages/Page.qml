@@ -100,6 +100,15 @@ SettingsPage {
         });
     }
 
+    /// The rows that aren't at their default: Settings marks them and puts one back.
+    readonly property var changedSettings: Logic.changedRows(preferences.view)
+
+    function resetSetting(settingId) {
+        const key = Logic.keyOfRow(settingId);
+        if (key !== "" && page.changedSettings[settingId] !== undefined)
+            preferences.save(key, preferences.view.defaults[key]);
+    }
+
     /// What `config set` said: nothing when it worked (the setting follows the file), the
     /// reason when appOFholding refused.
     function configNote(result) {
@@ -336,6 +345,7 @@ SettingsPage {
         iconName: "configure"
 
         PreferencesSection {
+            id: preferences
             host: page
             Layout.fillWidth: true
         }

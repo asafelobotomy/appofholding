@@ -24,6 +24,7 @@ Item {
             version: 1,
             ok: true,
             settings: { policy: "notify", keep_versions: 2, sandbox: "none", schedule: "daily", scan: "off" },
+            defaults: { policy: "notify", keep_versions: 2, sandbox: "none", schedule: "off", scan: "off" },
             limits: { max_keep_versions: 10 },
             apps_with_source: 3
         })
@@ -220,6 +221,15 @@ Item {
             spin.valueModified();
             tryVerify(() => ran("config-set").length === 1, 3000);
             compare(ran("config-set")[0], ["run", "config-set", ["keep_versions", "4"]]);
+        }
+
+        function test_a_changed_setting_is_listed_and_goes_back() {
+            openTab("Preferences");
+            tryVerify(() => loader.item.changedSettings.schedule === "Off");
+            compare(Object.keys(loader.item.changedSettings).length, 1);
+            loader.item.resetSetting("schedule");
+            tryVerify(() => ran("config-set").length === 1);
+            compare(ran("config-set")[0], ["run", "config-set", ["schedule", "off"]]);
         }
 
         function test_a_refusal_is_shown_under_its_row() {
