@@ -144,6 +144,10 @@ pub fn desktop_load(dirs: &Dirs) -> Value {
         .unwrap_or(Value::Null);
     let mut v = DesktopSettings::from_json(&saved).to_json();
     v["autostart"] = json!(autostart_file(dirs).exists());
+    // What each starts as, so the settings page can mark the ones that were changed.
+    let mut standard = DesktopSettings::default().to_json();
+    standard["autostart"] = json!(false);
+    v["defaults"] = standard;
     v
 }
 

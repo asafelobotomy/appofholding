@@ -307,3 +307,14 @@ test("oysterAV: a scan streams one line per app and ends with the totals", () =>
   assert.equal(L.progressLine(st), "1 threat found.");
   assert.equal(L.reduce(L.startProgress("scan"), { event: "done", threats: 0, errors: 2, total: 2 }).summary, "No threats found, 2 couldn't be scanned.");
 });
+
+test("changedRows lists the rows that aren't at their default, as the page words it", () => {
+  const read = (settings) => L.configView({ code: 0, output: { version: 1, ok: true, settings, defaults: { policy: "notify", keep_versions: 2, sandbox: "none", schedule: "off", scan: "off" } } });
+  assert.deepEqual(L.changedRows(read({ policy: "notify", keep_versions: 2, sandbox: "none", schedule: "off", scan: "off" })), {});
+  assert.deepEqual(L.changedRows(read({ policy: "auto", keep_versions: 5, sandbox: "none", schedule: "daily", scan: "off" })), { policy: "Tell me", "keep-versions": "2", schedule: "Off" });
+  assert.deepEqual(L.changedRows(L.configView({ code: 0, output: { version: 1, ok: true, settings: { policy: "auto" } } })), {}, "no defaults: no marks");
+  assert.deepEqual(L.changedRows(L.configView({ error: "no" })), {});
+  assert.deepEqual(L.changedRows(null), {});
+  assert.equal(L.keyOfRow("keep-versions"), "keep_versions");
+  assert.equal(L.keyOfRow("nope"), "");
+});
