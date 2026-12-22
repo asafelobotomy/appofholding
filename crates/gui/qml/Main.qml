@@ -429,21 +429,11 @@ Kirigami.ApplicationWindow {
     }
 
     // A newer version of an app we have: offer to update that app with it, one file at a time.
-    Lazy {
-        id: updateDialog
-        UpdateFromFileDialog {
-            host: root
-        }
-    }
+    Lazy { id: updateDialog; UpdateFromFileDialog { host: root } }
 
     // Where a dropped AppImage should live. Moving it into the library is the answer offered;
     // copying or leaving it are a click away.
-    Lazy {
-        id: placeDialog
-        PlaceDialog {
-            host: root
-        }
-    }
+    Lazy { id: placeDialog; PlaceDialog { host: root } }
 
     // Drop AppImages anywhere on the window.
     DropOverlay {
@@ -479,19 +469,9 @@ Kirigami.ApplicationWindow {
     }
 
     // Updating appOFholding itself: say exactly what will happen before doing it.
-    Lazy {
-        id: selfUpdateDialog
-        SelfUpdateDialog {
-            host: root
-        }
-    }
+    Lazy { id: selfUpdateDialog; SelfUpdateDialog { host: root } }
 
-    Lazy {
-        id: restartDialog
-        RestartDialog {
-            host: root
-        }
-    }
+    Lazy { id: restartDialog; RestartDialog { host: root } }
 
     function openAddDialog() { addDialog.get().openDialog() }
     function openImportDialog() { importDialog.get().openDialog() }
