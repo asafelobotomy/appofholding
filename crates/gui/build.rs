@@ -105,6 +105,7 @@ fn main() {
             .qml_files(
                 [
                     "qml/Main.qml",
+                    "qml/Lazy.qml",
                     "qml/TrayIcon.qml",
                     "qml/DropOverlay.qml",
                     "qml/UpdateFromFileDialog.qml",

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.13.5
 
+- **The window opens faster.** The add, import, update and restart dialogs are built when you first open them, not while the window starts. In our tests the window's first picture came in about half the time.
 - **Changed settings stand out.** In Settings, here and on the AppImages page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back. uQ's highlight button in Settings turns the marks off everywhere.
 
 ## 0.13.4
