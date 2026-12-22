@@ -310,10 +310,30 @@ function configView(result) {
             schedule: SCHEDULE_KEYS.indexOf(s.schedule) >= 0 ? s.schedule : "off",
             scan: SCAN_KEYS.indexOf(s.scan) >= 0 ? s.scan : "off"
         },
+        defaults: UqPage.isObject(out.defaults) ? out.defaults : null,
         maxKeep: out.limits && typeof out.limits.max_keep_versions === "number" ? out.limits.max_keep_versions : 10,
         withSource: typeof out.apps_with_source === "number" ? out.apps_with_source : 0,
         problem: ""
     };
+}
+
+// The row of each setting, and its choices as [values, names].
+var CONFIG_ROWS = { policy: "policy", keep_versions: "keep-versions", sandbox: "sandbox", schedule: "schedule", scan: "scan" };
+var CONFIG_NAMES = { policy: [POLICY_KEYS, POLICY_NAMES], sandbox: [SANDBOX_KEYS, SANDBOX_NAMES], schedule: [SCHEDULE_KEYS, SCHEDULE_NAMES], scan: [SCAN_KEYS, SCAN_NAMES] };
+
+/// The rows that aren't at their default, {row: the default in words}, from configView's answer:
+/// Settings marks them.
+function changedRows(view) {
+    const out = {}, all = view ? UqPage.changedFrom(UqPage.asSettings(view.settings, view.defaults), CONFIG_NAMES) : {};
+    for (const key in all)
+        if (CONFIG_ROWS[key])
+            out[CONFIG_ROWS[key]] = all[key];
+    return out;
+}
+
+/// The setting a row holds, or "".
+function keyOfRow(row) {
+    return CONFIG_KEYS.filter(k => CONFIG_ROWS[k] === row)[0] || "";
 }
 
 function indexOfKey(keys, key, fallback) {

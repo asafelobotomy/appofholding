@@ -16,20 +16,33 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: Kirigami.Units.largeSpacing
 
+    // A line for one of the library's defaults, chosen from a list.
+    component ChoiceLine: SettingLine {
+        property string key
+        property var keys: []
+        property var labels: []
+        value: tab.host.defs[key]
+        standard: tab.host.defsStandard[key]
+        defaultText: labels[keys.indexOf(standard)] || ""
+        onPutBack: tab.host.saveDefault(key, standard)
+    }
+
     QQC2.Label {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         opacity: 0.7
-        text: qsTr("What apps start with. Each app can still be changed on its own tab.host, and these also apply to apps added from the command line.")
+        text: qsTr("What apps start with. Each app can still be changed on its own tab, and these also apply to apps added from the command line.")
     }
 
     SectionCard {
         title: qsTr("When a new version is found")
         iconName: "preferences-system-time"
         subtitle: qsTr("For apps whose update source is found from now on.")
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
+        ChoiceLine {
+            key: "policy"
+            keys: tab.host.policyKeys
+            labels: tab.host.policyLabels
+            settingName: defPolicy.Accessible.name
             QQC2.ComboBox {
                 id: defPolicy
                 Layout.fillWidth: true
@@ -52,15 +65,21 @@ ColumnLayout {
         title: qsTr("Antivirus")
         iconName: "security-medium"
         subtitle: qsTr("oysterAV only looks. A file it flags stays where it is; you decide in oysterAV what happens to it. Needs oysterAV installed.")
-        QQC2.ComboBox {
-            id: defScan
-            readonly property var keys: ["off", "warn", "block"]
-            Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
-            model: [qsTr("Off"), qsTr("Scan and warn me"), qsTr("Scan and stop a threat")]
-            currentIndex: Math.max(0, keys.indexOf(tab.host.defs.scan || "off"))
-            onActivated: (i) => tab.host.saveDefault("scan", keys[i])
-            Accessible.name: qsTr("Scan AppImages with oysterAV")
+        ChoiceLine {
+            key: "scan"
+            keys: defScan.keys
+            labels: defScan.model
+            settingName: defScan.Accessible.name
+            QQC2.ComboBox {
+                id: defScan
+                readonly property var keys: ["off", "warn", "block"]
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+                model: [qsTr("Off"), qsTr("Scan and warn me"), qsTr("Scan and stop a threat")]
+                currentIndex: Math.max(0, keys.indexOf(tab.host.defs.scan || "off"))
+                onActivated: (i) => tab.host.saveDefault("scan", keys[i])
+                Accessible.name: qsTr("Scan AppImages with oysterAV")
+            }
         }
         QQC2.Label {
             Layout.fillWidth: true
@@ -76,15 +95,21 @@ ColumnLayout {
         title: qsTr("Sandbox")
         iconName: "security-high"
         subtitle: qsTr("For apps you add from now on. Apps already added keep their own sandbox.")
-        QQC2.ComboBox {
-            id: defSandbox
-            readonly property var keys: ["none", "standard", "strict"]
-            Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
-            model: [qsTr("Off"), qsTr("Standard"), qsTr("Strict")]
-            currentIndex: Math.max(0, keys.indexOf(tab.host.defs.sandbox || "none"))
-            onActivated: (i) => tab.host.saveDefault("sandbox", keys[i])
-            Accessible.name: qsTr("Default sandbox")
+        ChoiceLine {
+            key: "sandbox"
+            keys: defSandbox.keys
+            labels: defSandbox.model
+            settingName: defSandbox.Accessible.name
+            QQC2.ComboBox {
+                id: defSandbox
+                readonly property var keys: ["none", "standard", "strict"]
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+                model: [qsTr("Off"), qsTr("Standard"), qsTr("Strict")]
+                currentIndex: Math.max(0, keys.indexOf(tab.host.defs.sandbox || "none"))
+                onActivated: (i) => tab.host.saveDefault("sandbox", keys[i])
+                Accessible.name: qsTr("Default sandbox")
+            }
         }
         QQC2.Label {
             Layout.fillWidth: true

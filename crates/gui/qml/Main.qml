@@ -44,6 +44,8 @@ Kirigami.ApplicationWindow {
     }
     // Colours for our own theme as seen by Kirigami (the style's controls use the application palette).
     readonly property var themePalette: Themes.palette(themeName, uqPalette)
+    // uQ's one switch for marking settings that aren't at their default; on without uQ.
+    readonly property bool highlightChanged: !uqPalette || uqPalette.highlightChanged !== false
     // Also reaches the dialogs, which live on the window rather than on a page.
     readonly property ThemeBindings themeBindings: ThemeBindings { target: root; p: root.themePalette }
 
@@ -129,9 +131,9 @@ Kirigami.ApplicationWindow {
     }
     Connections {
         target: backend
-        function onUqThemeChanged() { if (root.themeName === "uq") root.checkUqTheme() }
+        function onUqThemeChanged() { root.checkUqTheme() }
     }
-    onVisibleChanged: if (visible && themeName === "uq") checkUqTheme()
+    onVisibleChanged: if (visible) checkUqTheme()
     Timer { id: firstCheck; interval: 2 * 60 * 1000; running: root.watchUpdates; onTriggered: root.backgroundCheck() }
     Timer { interval: 3 * 3600 * 1000; repeat: true; running: root.watchUpdates; onTriggered: root.backgroundCheck() }
     Timer { id: retryCheck; interval: 5 * 60 * 1000; onTriggered: if (root.watchUpdates) root.backgroundCheck() }
