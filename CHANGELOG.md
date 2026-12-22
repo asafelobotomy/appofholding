@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.5
+
+- **The window opens faster.** The add, import, update and restart dialogs are built when you first open them, not while the window starts. In our tests the window's first picture came in about half the time.
+
 ## 0.13.4
 
 - **Settings page looks like uQ's own.** The 0.13.4 release carries the Settings page change, since the last one stopped before publishing (its changelog heading was in the wrong form).

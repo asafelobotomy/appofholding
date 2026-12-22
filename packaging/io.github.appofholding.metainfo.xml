@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.13.5" date="2026-12-21">
+      <description><p>The window opens faster: dialogs are built when you first open them.</p></description>
+    </release>
     <release version="0.13.4" date="2026-12-11">
       <description><p>Release fix: changelog heading</p></description>
     </release>

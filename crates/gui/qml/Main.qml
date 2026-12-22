@@ -265,8 +265,8 @@ Kirigami.ApplicationWindow {
                     root.showPassiveNotification(payload, "long")
                 } else if (data.result === "replaced") {
                     root.selfInfo = null
-                    restartDialog.version = data.to
-                    restartDialog.open()
+                    restartDialog.get().version = data.to
+                    restartDialog.get().open()
                 } else if (data.result === "current") {
                     root.showPassiveNotification(qsTr("appOFholding is already up to date"))
                 } else {
@@ -324,7 +324,7 @@ Kirigami.ApplicationWindow {
                         ? qsTr("Added %1 and moved it to %2").arg(data.name).arg(root.dataDir)
                         : qsTr("Added %1").arg(data.name))
                     root.openApp(data.id)
-                } else if (kind === "addFile" || !addDialog.visible) {
+                } else if (kind === "addFile" || !addDialog.showing) {
                     // The add dialog shows its own errors while it is open.
                     root.showPassiveNotification(payload)
                 }
@@ -341,7 +341,7 @@ Kirigami.ApplicationWindow {
             case "importRun":
                 // Also when the import dialog was closed while it ran.
                 root.reload()
-                if (!ok && !importDialog.visible) root.showPassiveNotification(payload)
+                if (!ok && !importDialog.showing) root.showPassiveNotification(payload)
                 break
             }
         }
@@ -378,7 +378,7 @@ Kirigami.ApplicationWindow {
     pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 25
     pageStack.initialPage: AppsPage {}
 
-    AddDialog { id: addDialog }
+    Lazy { id: addDialog; AddDialog {} }
 
     // ---- adding AppImages: dropped on the window, opened with appOFholding, or chosen in a dialog
 
@@ -404,12 +404,12 @@ Kirigami.ApplicationWindow {
             else outside.push(f)
         }
         if (notes.length > 0) root.showPassiveNotification(notes.join("\n"), "long")
-        if (updates.length > 0) updateDialog.offer(updates)
+        if (updates.length > 0) updateDialog.get().offer(updates)
         if (outside.length === 0) return
         var action = root.desk.dropAction || "ask"
         if (action === "ask") {
-            placeDialog.files = outside
-            placeDialog.open()
+            placeDialog.get().files = outside
+            placeDialog.get().open()
         } else {
             root.addWith(outside, action)
         }
@@ -429,38 +429,44 @@ Kirigami.ApplicationWindow {
     }
 
     // A newer version of an app we have: offer to update that app with it, one file at a time.
-    UpdateFromFileDialog {
+    Lazy {
         id: updateDialog
-        host: root
+        UpdateFromFileDialog {
+            host: root
+        }
     }
 
     // Where a dropped AppImage should live. Moving it into the library is the answer offered;
     // copying or leaving it are a click away.
-    PlaceDialog {
+    Lazy {
         id: placeDialog
-        host: root
+        PlaceDialog {
+            host: root
+        }
     }
 
     // Drop AppImages anywhere on the window.
     DropOverlay {
         host: root
     }
-    ImportDialog { id: importDialog }
+    Lazy { id: importDialog; ImportDialog {} }
 
-    FileDialog {
+    Lazy {
         id: fileDialog
-        title: qsTr("Choose an AppImage")
-        nameFilters: [qsTr("AppImage files (*.AppImage *.appimage)"), qsTr("All files (*)")]
-        onAccepted: root.addFiles([selectedFile.toString()])
+        FileDialog {
+            title: qsTr("Choose an AppImage")
+            nameFilters: [qsTr("AppImage files (*.AppImage *.appimage)"), qsTr("All files (*)")]
+            onAccepted: root.addFiles([selectedFile.toString()])
+        }
     }
 
-    function confirmSelfUpdate() { selfUpdateDialog.open() }
+    function confirmSelfUpdate() { selfUpdateDialog.get().open() }
 
     // "Update now" where the install can update itself, otherwise how to do it by hand.
     function selfUpdateAction() {
         var i = root.selfInfo
         if (!i) return
-        if (i.canInstall) selfUpdateDialog.open()
+        if (i.canInstall) selfUpdateDialog.get().open()
         else if (i.howTo) root.showPassiveNotification(i.howTo, "long")
         else Qt.openUrlExternally(i.url)
     }
@@ -473,18 +479,21 @@ Kirigami.ApplicationWindow {
     }
 
     // Updating appOFholding itself: say exactly what will happen before doing it.
-    SelfUpdateDialog {
+    Lazy {
         id: selfUpdateDialog
-        host: root
+        SelfUpdateDialog {
+            host: root
+        }
     }
 
-    RestartDialog {
-
+    Lazy {
         id: restartDialog
-        host: root
+        RestartDialog {
+            host: root
+        }
     }
 
-    function openAddDialog() { addDialog.openDialog() }
-    function openImportDialog() { importDialog.openDialog() }
-    function openFileDialog() { fileDialog.open() }
+    function openAddDialog() { addDialog.get().openDialog() }
+    function openImportDialog() { importDialog.get().openDialog() }
+    function openFileDialog() { fileDialog.get().open() }
 }
