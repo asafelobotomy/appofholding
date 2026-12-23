@@ -71,12 +71,14 @@ ColumnLayout {
 
                 Kirigami.Separator { visible: index > 0; Layout.fillWidth: true }
                 QQC2.Label {
+                    textFormat: Text.PlainText
                     text: modelData.title
                     font.weight: Font.DemiBold
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
                 QQC2.Label {
+                    textFormat: Text.PlainText
                     text: modelData.detail
                     wrapMode: Text.Wrap
                     opacity: 0.8
@@ -135,6 +137,7 @@ ColumnLayout {
                     : tab.src.error ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
                 font.weight: Font.DemiBold
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.05
+                textFormat: Text.PlainText
                 text: !tab.src ? qsTr("No update source")
                     : tab.src.status === "update-available" ? qsTr("%1 is available").arg(tab.src.latest)
                     : tab.src.error ? qsTr("The last check failed")
@@ -146,6 +149,7 @@ ColumnLayout {
                 opacity: 0.7
                 color: Kirigami.Theme.textColor
                 font: Kirigami.Theme.smallFont
+                textFormat: Text.PlainText
                 text: !tab.src ? qsTr("Add a link to get new versions automatically.")
                     : (tab.src.lastChecked ? qsTr("Checked %1").arg(Util.ago(tab.src.lastChecked)) : qsTr("Never checked"))
                       + " · " + qsTr("from %1").arg(tab.src.describe)
@@ -173,6 +177,7 @@ ColumnLayout {
                 font.weight: Font.DemiBold
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.05
                 color: launchCard.l.elevated ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
+                textFormat: Text.PlainText
                 text: launchCard.l.elevated ? qsTr("Runs as administrator")
                     : launchCard.count === 0 ? qsTr("Default launch") : qsTr("%n change(s) from the default", "", launchCard.count)
             }
@@ -182,6 +187,7 @@ ColumnLayout {
                 opacity: 0.7
                 color: Kirigami.Theme.textColor
                 font: Kirigami.Theme.smallFont
+                textFormat: Text.PlainText
                 text: (tab.detail.profiles && tab.detail.profiles.length > 1)
                     ? qsTr("%n extra profile(s) in the right-click menu", "", tab.detail.profiles.length - 1)
                     : (launchCard.l.presets || []).length > 0 ? qsTr("Quick fixes: %1").arg(launchCard.l.presets.join(", "))
@@ -208,6 +214,7 @@ ColumnLayout {
                 font.weight: Font.DemiBold
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.05
                 color: sandboxCard.level === "none" ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.positiveTextColor
+                textFormat: Text.PlainText
                 text: sandboxCard.level === "none" ? qsTr("Not sandboxed") : Util.sandboxLabel(sandboxCard.level)
             }
             Text {
@@ -217,6 +224,7 @@ ColumnLayout {
                 color: Kirigami.Theme.textColor
                 font: Kirigami.Theme.smallFont
                 readonly property var sb: tab.detail.sandbox || ({})
+                textFormat: Text.PlainText
                 text: sandboxCard.level === "none" ? qsTr("It can read your files and use the network.")
                     : [sb.network ? qsTr("network") : qsTr("no network"),
                        sb.home === "private" ? qsTr("private home") : sb.home === "ro" ? qsTr("reads your home") : qsTr("writes your home"),
@@ -243,8 +251,8 @@ ColumnLayout {
             rowSpacing: Kirigami.Units.smallSpacing
             Layout.fillWidth: true
 
-            QQC2.Label { text: qsTr("Location"); opacity: 0.7 }
-            QQC2.Label { text: tab.detail.path || ""; elide: Text.ElideMiddle; Layout.fillWidth: true; font.family: "monospace" }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Location"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: tab.detail.path || ""; elide: Text.ElideMiddle; Layout.fillWidth: true; font.family: "monospace" }
             QQC2.ToolButton {
                 icon.name: "folder-open"
                 Accessible.name: qsTr("Show in folder")
@@ -256,8 +264,8 @@ ColumnLayout {
                 }
             }
 
-            QQC2.Label { text: qsTr("SHA-256"); opacity: 0.7 }
-            QQC2.Label { text: tab.detail.sha256 || ""; elide: Text.ElideMiddle; Layout.fillWidth: true; font.family: "monospace" }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("SHA-256"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: tab.detail.sha256 || ""; elide: Text.ElideMiddle; Layout.fillWidth: true; font.family: "monospace" }
             QQC2.ToolButton {
                 icon.name: "edit-copy"
                 Accessible.name: qsTr("Copy checksum")
@@ -266,21 +274,22 @@ ColumnLayout {
                 onClicked: { hidden.text = tab.detail.sha256 || ""; hidden.selectAll(); hidden.copy(); applicationWindow().showPassiveNotification(qsTr("Checksum copied")) }
             }
 
-            QQC2.Label { text: qsTr("Menu entry"); opacity: 0.7 }
-            QQC2.Label { text: tab.detail.desktopFile || ""; elide: Text.ElideMiddle; Layout.fillWidth: true; font.family: "monospace"; Layout.columnSpan: 2 }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Menu entry"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: tab.detail.desktopFile || ""; elide: Text.ElideMiddle; Layout.fillWidth: true; font.family: "monospace"; Layout.columnSpan: 2 }
 
-            QQC2.Label { text: qsTr("App ID"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("App ID"); opacity: 0.7 }
             QQC2.Label {
+                textFormat: Text.PlainText
                 text: tab.detail.id || ""
                 font.family: "monospace"
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
                 QQC2.ToolTip.visible: idHover.hovered
-                QQC2.ToolTip.text: qsTr("Use this name with the appofholding command, e.g. appofholding update %1").arg(tab.detail.id || "")
+                QQC2.ToolTip.text: Util.plain(qsTr("Use this name with the appofholding command, e.g. appofholding update %1").arg(tab.detail.id || ""))
                 HoverHandler { id: idHover }
             }
 
-            QQC2.Label { text: qsTr("Ownership"); opacity: 0.7; visible: !!tab.detail.externalFile }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Ownership"); opacity: 0.7; visible: !!tab.detail.externalFile }
             QQC2.Label {
                 visible: !!tab.detail.externalFile
                 text: qsTr("Your file, kept where it was. Removing the app leaves it in place.")

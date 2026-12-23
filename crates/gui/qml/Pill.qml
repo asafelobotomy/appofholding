@@ -34,6 +34,7 @@ Rectangle {
             Layout.preferredHeight: Kirigami.Units.iconSizes.small
         }
         Text {
+            textFormat: Text.PlainText
             text: pill.text
             color: pill.accent
             font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9

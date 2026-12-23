@@ -70,7 +70,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: !!sec.src && !!sec.src.error
             type: Kirigami.MessageType.Warning
-            text: qsTr("The last check failed: %1").arg(sec.src ? sec.src.error || "" : "")
+            text: Util.plain(qsTr("The last check failed: %1").arg(sec.src ? sec.src.error || "" : ""))
             actions: [UqCopyAction { copyText: sec.src && sec.src.error ? qsTr("The last check failed: %1").arg(sec.src.error) : "" }]
         }
 
@@ -81,7 +81,7 @@ ColumnLayout {
             rowSpacing: Kirigami.Units.smallSpacing
             Layout.fillWidth: true
 
-            QQC2.Label { text: qsTr("Status"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Status"); opacity: 0.7 }
             Pill {
                 readonly property string st: sec.src ? (sec.src.status || "") : ""
                 tone: st === "update-available" || st === "up-to-date" ? "positive" : "neutral"
@@ -89,15 +89,16 @@ ColumnLayout {
                     : st === "up-to-date" ? "emblem-ok-symbolic" : "question"
                 text: Util.statusLabel(st) || qsTr("Not checked yet")
             }
-            QQC2.Label { text: qsTr("Installed"); opacity: 0.7 }
-            QQC2.Label { text: sec.src ? (sec.src.installed || qsTr("unknown")) : "" }
-            QQC2.Label { text: qsTr("Latest"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Installed"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: sec.src ? (sec.src.installed || qsTr("unknown")) : "" }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Latest"); opacity: 0.7 }
             QQC2.Label {
+                textFormat: Text.PlainText
                 text: !sec.src ? "" : (sec.src.latest || "—")
                     + (sec.src.skipped && sec.src.skipped === sec.src.latest ? qsTr("  (skipped)") : "")
             }
-            QQC2.Label { text: qsTr("Last checked"); opacity: 0.7 }
-            QQC2.Label { text: sec.src ? Util.ago(sec.src.lastChecked) : "" }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Last checked"); opacity: 0.7 }
+            QQC2.Label { textFormat: Text.PlainText; text: sec.src ? Util.ago(sec.src.lastChecked) : "" }
         }
 
         Flow {
@@ -118,7 +119,7 @@ ColumnLayout {
                 onClicked: { sec.notify(sec.backend.skip(sec.appId, false)); applicationWindow().reload() }
             }
             QQC2.Button {
-                text: qsTr("Stop skipping %1").arg(sec.src ? sec.src.skipped || "" : "")
+                text: Util.plain(qsTr("Stop skipping %1").arg(sec.src ? sec.src.skipped || "" : ""))
                 icon.name: "edit-undo"
                 visible: !!sec.src && !!sec.src.skipped
                 onClicked: { sec.notify(sec.backend.skip(sec.appId, true)); applicationWindow().reload() }
@@ -206,7 +207,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: sec.testError.length > 0
             type: Kirigami.MessageType.Error
-            text: sec.testError
+            text: Util.plain(sec.testError)
             actions: [UqCopyAction { copyText: sec.testError }]
         }
         Kirigami.InlineMessage {
@@ -214,8 +215,8 @@ ColumnLayout {
             visible: !!sec.tested
             type: sec.tested && sec.tested.problem ? Kirigami.MessageType.Warning : Kirigami.MessageType.Positive
             text: !sec.tested ? "" : (sec.tested.problem
-                  ? sec.tested.problem
-                  : qsTr("Found %1 — it would download %2.").arg(sec.tested.release).arg(sec.tested.chosen))
+                  ? Util.plain(sec.tested.problem)
+                  : Util.plain(qsTr("Found %1 — it would download %2.").arg(sec.tested.release).arg(sec.tested.chosen)))
             actions: [UqCopyAction { copyText: sec.tested && sec.tested.problem ? String(sec.tested.problem) : "" }]
         }
     }
@@ -267,7 +268,7 @@ ColumnLayout {
             RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
-                QQC2.Label { text: modelData.version || modelData.sha; Layout.fillWidth: true; elide: Text.ElideRight }
+                QQC2.Label { textFormat: Text.PlainText; text: modelData.version || modelData.sha; Layout.fillWidth: true; elide: Text.ElideRight }
                 QQC2.Button {
                     text: qsTr("Roll back")
                     icon.name: "edit-undo"

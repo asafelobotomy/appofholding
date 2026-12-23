@@ -35,6 +35,7 @@ Rectangle {
                 Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
             }
             Kirigami.Heading {
+                textFormat: Text.PlainText
                 text: card.title
                 level: 3
                 font.weight: Font.DemiBold
@@ -43,6 +44,7 @@ Rectangle {
         }
         Text {
             visible: card.subtitle.length > 0
+            textFormat: Text.PlainText
             text: card.subtitle
             wrapMode: Text.Wrap
             color: Kirigami.Theme.textColor

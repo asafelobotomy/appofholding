@@ -54,6 +54,7 @@ Rectangle {
             Layout.preferredHeight: Kirigami.Units.iconSizes.medium
         }
         Text {
+            textFormat: Text.PlainText
             text: row.app.name
             color: Kirigami.Theme.textColor
             font.weight: Font.DemiBold
@@ -79,6 +80,7 @@ Rectangle {
             }
         }
         Text {
+            textFormat: Text.PlainText
             text: row.app.version || ""
             color: Kirigami.Theme.textColor
             opacity: 0.6
@@ -95,11 +97,12 @@ Rectangle {
             Accessible.name: qsTr("oysterAV found %1").arg(row.app.scan ? row.app.scan.detail : "")
             HoverHandler { id: threatHover }
             QQC2.ToolTip.visible: threatHover.hovered
-            QQC2.ToolTip.text: qsTr("oysterAV found %1").arg(row.app.scan ? row.app.scan.detail : "")
+            QQC2.ToolTip.text: Util.plain(qsTr("oysterAV found %1").arg(row.app.scan ? row.app.scan.detail : ""))
         }
         // What matters, in a few words.
         Text {
             visible: !row.narrow && !row.busy && (row.hasUpdate || row.hasProblem)
+            textFormat: Text.PlainText
             text: row.hasUpdate ? qsTr("Update: %1").arg(row.app.latest) : qsTr("Check failed")
             color: row.hasUpdate ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.neutralTextColor
             font.weight: Font.DemiBold
@@ -107,7 +110,7 @@ Rectangle {
             elide: Text.ElideRight
             HoverHandler { id: statusHover }
             QQC2.ToolTip.visible: statusHover.hovered && row.hasProblem
-            QQC2.ToolTip.text: row.app.error || ""
+            QQC2.ToolTip.text: Util.plain(row.app.error)
         }
         QQC2.ProgressBar {
             visible: row.busy
@@ -129,7 +132,7 @@ Rectangle {
             display: QQC2.AbstractButton.IconOnly
             Layout.preferredWidth: implicitHeight
             QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: qsTr("Update to %1").arg(row.app.latest)
+            QQC2.ToolTip.text: Util.plain(qsTr("Update to %1").arg(row.app.latest))
             Accessible.name: qsTr("Update %1").arg(row.app.name)
             onClicked: applicationWindow().backendObject.start("update", row.app.id, "", "", "")
         }
@@ -138,7 +141,7 @@ Rectangle {
             icon.name: "media-playback-start"
             display: QQC2.AbstractButton.IconOnly
             QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: qsTr("Open %1").arg(row.app.name)
+            QQC2.ToolTip.text: Util.plain(qsTr("Open %1").arg(row.app.name))
             Accessible.name: qsTr("Open %1").arg(row.app.name)
             onClicked: {
                 var err = applicationWindow().backendObject.launch(row.app.id)

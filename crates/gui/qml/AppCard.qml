@@ -67,6 +67,7 @@ Rectangle {
             RowLayout {
                 spacing: Kirigami.Units.smallSpacing
                 Kirigami.Heading {
+                    textFormat: Text.PlainText
                     text: card.app.name
                     level: 4
                     font.weight: Font.DemiBold
@@ -87,6 +88,7 @@ Rectangle {
             }
 
             Text {
+                textFormat: Text.PlainText
                 text: (card.app.version ? card.app.version : qsTr("version unknown")) + "  ·  " + (card.app.source ? card.app.source.replace(/ \[.*\]$/, "") : qsTr("no update source"))
                 color: Kirigami.Theme.textColor
                 opacity: 0.65
@@ -106,6 +108,7 @@ Rectangle {
                         : Kirigami.Theme.disabledTextColor
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: card.hasUpdate ? qsTr("Update available: %1").arg(card.app.latest)
                         : card.hasProblem ? qsTr("Couldn't check for updates")
                         : card.app.status === "up-to-date" ? qsTr("Up to date")
@@ -118,7 +121,7 @@ Rectangle {
                     Layout.fillWidth: true
                     HoverHandler { id: statusHover }
                     QQC2.ToolTip.visible: statusHover.hovered && card.hasProblem
-                    QQC2.ToolTip.text: card.app.error || ""
+                    QQC2.ToolTip.text: Util.plain(card.app.error)
                 }
             }
             RowLayout {
@@ -131,6 +134,7 @@ Rectangle {
                     Layout.maximumWidth: Kirigami.Units.gridUnit * 14
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: card.downloading >= 0 ? qsTr("Updating… %1%").arg(Math.round(card.downloading * 100)) : qsTr("Working…")
                     color: Kirigami.Theme.textColor
                     opacity: 0.8
@@ -147,7 +151,7 @@ Rectangle {
             // Some styles size an icon-only button for its hidden text; keep it square.
             Layout.preferredWidth: card.compact ? implicitHeight : -1
             QQC2.ToolTip.visible: hovered && card.compact
-            QQC2.ToolTip.text: qsTr("Update to %1").arg(card.app.latest)
+            QQC2.ToolTip.text: Util.plain(qsTr("Update to %1").arg(card.app.latest))
             Accessible.name: qsTr("Update %1").arg(card.app.name)
             onClicked: applicationWindow().backendObject.start("update", card.app.id, "", "", "")
         }
@@ -158,7 +162,7 @@ Rectangle {
             display: card.compact ? QQC2.AbstractButton.IconOnly : QQC2.AbstractButton.TextBesideIcon
             Layout.preferredWidth: card.compact ? implicitHeight : -1
             QQC2.ToolTip.visible: hovered && card.compact
-            QQC2.ToolTip.text: qsTr("Open %1").arg(card.app.name)
+            QQC2.ToolTip.text: Util.plain(qsTr("Open %1").arg(card.app.name))
             Accessible.name: qsTr("Open %1").arg(card.app.name)
             onClicked: {
                 var err = applicationWindow().backendObject.launch(card.app.id)

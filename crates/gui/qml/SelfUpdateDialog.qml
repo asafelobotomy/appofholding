@@ -14,7 +14,7 @@ Kirigami.PromptDialog {
 
     id: selfUpdateDialog
     readonly property var info: selfUpdateDialog.host.selfInfo
-    title: info ? qsTr("Update to appOFholding %1?").arg(info.latest) : ""
+    title: info ? Util.plain(qsTr("Update to appOFholding %1?").arg(info.latest)) : ""
     subtitle: !info ? ""
         : qsTr("The new AppImage is downloaded from the GitHub release, checked against its published checksum, and put in place of this one. The current version is kept beside it.")
     standardButtons: Kirigami.Dialog.Cancel

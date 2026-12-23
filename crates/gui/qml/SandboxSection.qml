@@ -105,8 +105,9 @@ ColumnLayout {
                             Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                             Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                         }
-                        Kirigami.Heading { text: tile.modelData.label; level: 4; font.weight: Font.DemiBold; Layout.alignment: Qt.AlignHCenter }
+                        Kirigami.Heading { textFormat: Text.PlainText; text: tile.modelData.label; level: 4; font.weight: Font.DemiBold; Layout.alignment: Qt.AlignHCenter }
                         Text {
+                            textFormat: Text.PlainText
                             text: tile.modelData.text
                             wrapMode: Text.Wrap
                             horizontalAlignment: Text.AlignHCenter
@@ -156,8 +157,8 @@ ColumnLayout {
                     spacing: 0
                     Layout.fillWidth: true
                     // Filling labels let the column grow, which keeps every switch at the edge.
-                    QQC2.Label { text: modelData.label; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
-                    QQC2.Label { text: modelData.text; opacity: 0.7; font: Kirigami.Theme.smallFont; Layout.fillWidth: true; elide: Text.ElideRight }
+                    QQC2.Label { textFormat: Text.PlainText; text: modelData.label; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
+                    QQC2.Label { textFormat: Text.PlainText; text: modelData.text; opacity: 0.7; font: Kirigami.Theme.smallFont; Layout.fillWidth: true; elide: Text.ElideRight }
                 }
                 QQC2.Switch {
                     checked: !!sec.s[modelData.key]
@@ -178,7 +179,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
-            QQC2.Label { text: qsTr("Desktop services"); font.weight: Font.DemiBold; Layout.fillWidth: true }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Desktop services"); font.weight: Font.DemiBold; Layout.fillWidth: true }
             QQC2.ComboBox {
                 readonly property var keys: ["off", "filtered", "full"]
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 18
@@ -205,7 +206,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
-            QQC2.Label { text: qsTr("Home folder"); font.weight: Font.DemiBold; Layout.fillWidth: true }
+            QQC2.Label { textFormat: Text.PlainText; text: qsTr("Home folder"); font.weight: Font.DemiBold; Layout.fillWidth: true }
             QQC2.ComboBox {
                 readonly property var keys: ["private", "ro", "rw"]
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 18
@@ -223,8 +224,9 @@ ColumnLayout {
         }
 
         Kirigami.Separator { Layout.fillWidth: true; Layout.topMargin: Kirigami.Units.smallSpacing }
-        QQC2.Label { text: qsTr("Shared folders"); font.weight: Font.DemiBold }
+        QQC2.Label { textFormat: Text.PlainText; text: qsTr("Shared folders"); font.weight: Font.DemiBold }
         QQC2.Label {
+            textFormat: Text.PlainText
             text: (sec.s.paths || []).length === 0
                 ? qsTr("None. Share a folder to let the app open files outside its home.")
                 : qsTr("The app can open these as well as its home folder.")
@@ -239,7 +241,7 @@ ColumnLayout {
                 required property int index
                 Layout.fillWidth: true
                 Kirigami.Icon { source: "folder"; Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium; Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium }
-                QQC2.Label { text: modelData.path; elide: Text.ElideMiddle; Layout.fillWidth: true }
+                QQC2.Label { textFormat: Text.PlainText; text: modelData.path; elide: Text.ElideMiddle; Layout.fillWidth: true }
                 Check {
                     text: qsTr("Can change files")
                     checked: modelData.write

@@ -131,6 +131,7 @@ Kirigami.Dialog {
             Item { Layout.fillHeight: true }
             QQC2.BusyIndicator { running: true; Layout.alignment: Qt.AlignHCenter }
             QQC2.Label {
+                textFormat: Text.PlainText
                 text: dialog.phase === "run" ? qsTr("Importing…") : qsTr("Looking for AppImages…")
                 Layout.alignment: Qt.AlignHCenter
             }
@@ -141,7 +142,7 @@ Kirigami.Dialog {
             Layout.fillWidth: true
             visible: dialog.error.length > 0
             type: Kirigami.MessageType.Error
-            text: dialog.error
+            text: Util.plain(dialog.error)
             actions: [UqCopyAction { copyText: dialog.error }]
         }
 
@@ -162,7 +163,7 @@ Kirigami.Dialog {
                     Layout.fillWidth: true
                     icon.name: "checkmark"
                     text: qsTr("Nothing to import")
-                    explanation: qsTr("No AppImages that are not already in your library were found in %1.").arg(dialog.plan.searched.map(dialog.tilde).join(", "))
+                    explanation: Util.plain(qsTr("No AppImages that are not already in your library were found in %1.").arg(dialog.plan.searched.map(dialog.tilde).join(", ")))
                 }
                 Item { Layout.fillHeight: true }
             }
@@ -171,6 +172,7 @@ Kirigami.Dialog {
                 visible: dialog.plan.items.length > 0
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
+                textFormat: Text.PlainText
                 text: dialog.plural(dialog.plan.items.length, qsTr("Found %1 AppImage in %2."), qsTr("Found %1 AppImages in %2.")).arg(dialog.plan.searched.map(dialog.tilde).join(", "))
                     + " " + qsTr("Nothing has been changed yet — choose what to import, then confirm.")
             }
@@ -196,7 +198,7 @@ Kirigami.Dialog {
 
             RowLayout {
                 visible: dialog.plan.items.length > 0
-                QQC2.Label { text: qsTr("%1 selected").arg(dialog.chosen.length); opacity: 0.7 }
+                QQC2.Label { textFormat: Text.PlainText; text: qsTr("%1 selected").arg(dialog.chosen.length); opacity: 0.7 }
                 Item { Layout.fillWidth: true }
                 QQC2.Button { flat: true; text: qsTr("Select all"); onClicked: dialog.setAll(true) }
                 QQC2.Button { flat: true; text: qsTr("Select none"); onClicked: dialog.setAll(false) }
@@ -238,12 +240,14 @@ Kirigami.Dialog {
                                 Layout.fillWidth: true
                                 spacing: 0
                                 QQC2.Label {
+                                    textFormat: Text.PlainText
                                     text: modelData.name + (modelData.version ? "  " + modelData.version : "")
                                     font.bold: true
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
                                 QQC2.Label {
+                                    textFormat: Text.PlainText
                                     text: dialog.ownerText(modelData) + "  ·  " + dialog.tilde(modelData.path)
                                     opacity: 0.7
                                     elide: Text.ElideMiddle
@@ -255,6 +259,7 @@ Kirigami.Dialog {
                             model: modelData.notes
                             QQC2.Label {
                                 required property string modelData
+                                textFormat: Text.PlainText
                                 text: "• " + dialog.tilde(modelData).replace(dialog.plan.home || "\u0000", "~")
                                 opacity: 0.75
                                 wrapMode: Text.Wrap
@@ -264,6 +269,7 @@ Kirigami.Dialog {
                         }
                         QQC2.Label {
                             visible: modelData.action === "update"
+                            textFormat: Text.PlainText
                             text: qsTr("Newer than the installed version: %1. The installed version is kept so you can roll back.").arg(modelData.reason)
                             color: Kirigami.Theme.positiveTextColor
                             wrapMode: Text.Wrap
@@ -272,6 +278,7 @@ Kirigami.Dialog {
                         }
                         QQC2.Label {
                             visible: modelData.action === "conflict"
+                            textFormat: Text.PlainText
                             text: qsTr("Needs a decision: %1. If selected, it is imported as “%2”.").arg(modelData.reason).arg(modelData.altId)
                             color: Kirigami.Theme.neutralTextColor
                             wrapMode: Text.Wrap
@@ -284,6 +291,7 @@ Kirigami.Dialog {
                             Layout.leftMargin: Kirigami.Units.gridUnit * 2
                             QQC2.Label {
                                 id: skipLine
+                                textFormat: Text.PlainText
                                 text: qsTr("Cannot be imported: %1").arg(modelData.reason)
                                 color: Kirigami.Theme.negativeTextColor
                                 wrapMode: Text.Wrap
@@ -303,6 +311,7 @@ Kirigami.Dialog {
 
             QQC2.Label {
                 visible: dialog.plan.skipped.length > 0
+                textFormat: Text.PlainText
                 text: dialog.plural(dialog.plan.skipped.length, qsTr("%1 other file was found but is not eligible (not an AppImage, or already imported)."), qsTr("%1 other files were found but are not eligible (not AppImages, or already imported)."))
                 opacity: 0.6
                 wrapMode: Text.Wrap
@@ -328,7 +337,7 @@ Kirigami.Dialog {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: Kirigami.Units.largeSpacing
-            Kirigami.Heading { text: dialog.plural(dialog.chosen.length, qsTr("Import %1 app?"), qsTr("Import %1 apps?")); level: 2 }
+            Kirigami.Heading { textFormat: Text.PlainText; text: dialog.plural(dialog.chosen.length, qsTr("Import %1 app?"), qsTr("Import %1 apps?")); level: 2 }
             Repeater {
                 model: [
                     {n: dialog.staysCount, text: qsTr("%1 file(s) stay where they are.")},
@@ -340,6 +349,7 @@ Kirigami.Dialog {
                 QQC2.Label {
                     required property var modelData
                     visible: modelData.n > 0
+                    textFormat: Text.PlainText
                     text: "• " + modelData.text.arg(modelData.n)
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
@@ -371,6 +381,7 @@ Kirigami.Dialog {
             spacing: Kirigami.Units.smallSpacing
             Kirigami.Heading {
                 level: 2
+                textFormat: Text.PlainText
                 text: qsTr("Imported %1 of %2").arg(dialog.results.filter(function (r) { return r.ok }).length).arg(dialog.results.length)
             }
             QQC2.ScrollView {
@@ -386,6 +397,7 @@ Kirigami.Dialog {
                             id: resultLine
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
+                            textFormat: Text.PlainText
                             text: modelData.ok ? "✔ " + modelData.id + " — " + modelData.notes.join("; ")
                                                : "✖ " + dialog.tilde(modelData.path) + " — " + modelData.error
                             color: modelData.ok ? Kirigami.Theme.textColor : Kirigami.Theme.negativeTextColor

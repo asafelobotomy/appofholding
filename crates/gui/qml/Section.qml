@@ -15,9 +15,10 @@ ColumnLayout {
     spacing: Kirigami.Units.smallSpacing
 
     Kirigami.Separator { visible: !section.first; Layout.fillWidth: true; Layout.topMargin: Kirigami.Units.largeSpacing }
-    Kirigami.Heading { text: section.title; level: 2; Layout.topMargin: Kirigami.Units.smallSpacing }
+    Kirigami.Heading { textFormat: Text.PlainText; text: section.title; level: 2; Layout.topMargin: Kirigami.Units.smallSpacing }
     QQC2.Label {
         visible: section.subtitle.length > 0
+        textFormat: Text.PlainText
         text: section.subtitle
         wrapMode: Text.Wrap
         opacity: 0.7

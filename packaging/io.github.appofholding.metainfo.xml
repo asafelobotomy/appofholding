@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.13.7" date="2026-12-23">
+      <description><p>Names and messages from apps are always shown as plain text, so they can't make the window fetch a picture from the internet.</p></description>
+    </release>
     <release version="0.13.6" date="2026-12-22">
       <description><p>Every problem AppOFHolding reports in uQ comes with a way to fix it: a button, a page to open or a command to copy.</p></description>
     </release>

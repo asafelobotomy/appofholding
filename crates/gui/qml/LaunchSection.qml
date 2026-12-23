@@ -150,13 +150,13 @@ ColumnLayout {
                 Kirigami.Chip {
                     required property var modelData
                     readonly property string key: modelData.name
-                    text: modelData.name
+                    text: Util.plain(modelData.name)
                     checkable: true
                     closable: false
                     checked: (sec.form.presets || []).indexOf(modelData.name) >= 0
                     onToggled: sec.dirty = true
                     QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.text: modelData.description
+                    QQC2.ToolTip.text: Util.plain(modelData.description)
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
             }
@@ -274,7 +274,7 @@ ColumnLayout {
     Kirigami.PromptDialog {
         id: discardDialog
         title: qsTr("Discard unsaved changes?")
-        subtitle: qsTr("The changes to the “%1” profile have not been saved.").arg(sec.profileName)
+        subtitle: Util.plain(qsTr("The changes to the “%1” profile have not been saved.").arg(sec.profileName))
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: [
             Kirigami.Action {
@@ -292,7 +292,7 @@ ColumnLayout {
 
     Kirigami.PromptDialog {
         id: deleteDialog
-        title: qsTr("Delete the “%1” profile?").arg(sec.profileName)
+        title: Util.plain(qsTr("Delete the “%1” profile?").arg(sec.profileName))
         subtitle: qsTr("It disappears from the app's right-click menu. This cannot be undone.")
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: [
