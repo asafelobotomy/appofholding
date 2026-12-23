@@ -57,7 +57,7 @@ ThemedPage {
             Layout.fillWidth: true
             visible: page.error.length > 0
             type: Kirigami.MessageType.Error
-            text: page.error
+            text: Util.plain(page.error)
             actions: [UqCopyAction { copyText: page.error }]
         }
 
@@ -75,6 +75,7 @@ ThemedPage {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 Kirigami.Heading {
+                    textFormat: Text.PlainText
                     text: page.d.name || ""
                     level: 1
                     font.weight: Font.DemiBold
@@ -82,6 +83,7 @@ ThemedPage {
                     Layout.fillWidth: true
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: (page.d.version ? qsTr("Version %1").arg(page.d.version) : qsTr("Version unknown"))
                         + (page.d.size ? "  ·  " + Util.fmtSize(page.d.size) : "")
                     color: Kirigami.Theme.textColor
@@ -215,7 +217,7 @@ ThemedPage {
 
     QQC2.Dialog {
         id: removeDialog
-        title: qsTr("Remove %1?").arg(page.d.name || page.appId)
+        title: Util.plain(qsTr("Remove %1?").arg(page.d.name || page.appId))
         modal: true
         anchors.centerIn: QQC2.Overlay.overlay
         standardButtons: QQC2.Dialog.Ok | QQC2.Dialog.Cancel
@@ -227,6 +229,7 @@ ThemedPage {
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
             QQC2.Label {
+                textFormat: Text.PlainText
                 text: page.d.externalFile
                     ? qsTr("This removes the menu entry and the versions kept for rollback. The AppImage file is yours and stays where it is: %1").arg(page.d.path)
                     : qsTr("This removes the menu entry, the AppImage file and the versions kept for rollback.")

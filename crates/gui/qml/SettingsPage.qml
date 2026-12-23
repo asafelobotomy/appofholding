@@ -129,6 +129,7 @@ ThemedPage {
                 RowLayout {
                     Layout.fillWidth: true
                     QQC2.Label {
+                        textFormat: Text.PlainText
                         text: page.win.dataDir
                         font.family: "monospace"
                         wrapMode: Text.WrapAnywhere
@@ -282,7 +283,7 @@ ThemedPage {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
-                QQC2.Label { text: qsTr("Licensed under the GPL, version 3 or later."); opacity: 0.7 }
+                QQC2.Label { textFormat: Text.PlainText; text: qsTr("Licensed under the GPL, version 3 or later."); opacity: 0.7 }
             }
 
             SectionCard {
@@ -303,6 +304,7 @@ ThemedPage {
                     }
                 }
                 QQC2.Label {
+                    textFormat: Text.PlainText
                     text: !versionCard.info ? qsTr("Checking…")
                         : versionCard.info.available ? qsTr("You have %1; %2 is available.").arg(versionCard.info.current).arg(versionCard.info.latest)
                         : qsTr("%1, up to date.").arg(versionCard.info.current)

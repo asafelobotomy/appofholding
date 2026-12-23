@@ -70,6 +70,7 @@ Rectangle {
             Layout.maximumWidth: column.width
             spacing: Kirigami.Units.smallSpacing
             Kirigami.Heading {
+                textFormat: Text.PlainText
                 text: card.app.name
                 level: 4
                 font.weight: Font.DemiBold
@@ -91,6 +92,7 @@ Rectangle {
             }
         }
         Text {
+            textFormat: Text.PlainText
             text: card.app.version || qsTr("version unknown")
             color: Kirigami.Theme.textColor
             opacity: 0.65
@@ -102,6 +104,7 @@ Rectangle {
 
         Text {
             visible: !card.busy
+            textFormat: Text.PlainText
             text: card.hasUpdate ? qsTr("Update available: %1").arg(card.app.latest)
                 : card.hasProblem ? qsTr("Couldn't check for updates")
                 : card.app.status === "up-to-date" ? qsTr("Up to date")
@@ -115,7 +118,7 @@ Rectangle {
             Layout.fillWidth: true
             HoverHandler { id: statusHover }
             QQC2.ToolTip.visible: statusHover.hovered && card.hasProblem
-            QQC2.ToolTip.text: card.app.error || ""
+            QQC2.ToolTip.text: Util.plain(card.app.error)
         }
         ColumnLayout {
             visible: card.busy
@@ -127,6 +130,7 @@ Rectangle {
                 Layout.fillWidth: true
             }
             Text {
+                textFormat: Text.PlainText
                 text: card.downloading >= 0 ? qsTr("Updating… %1%").arg(Math.round(card.downloading * 100)) : qsTr("Working…")
                 color: Kirigami.Theme.textColor
                 opacity: 0.8

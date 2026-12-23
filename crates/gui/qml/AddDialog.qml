@@ -101,7 +101,7 @@ Kirigami.Dialog {
             Layout.fillWidth: true
             visible: dialog.error.length > 0
             type: Kirigami.MessageType.Error
-            text: dialog.error
+            text: Util.plain(dialog.error)
             actions: [UqCopyAction { copyText: dialog.error }]
         }
 
@@ -113,8 +113,8 @@ Kirigami.Dialog {
                 visible: !!dialog.resolved
                 type: dialog.resolved && dialog.resolved.problem ? Kirigami.MessageType.Warning : Kirigami.MessageType.Positive
                 text: !dialog.resolved ? "" : (dialog.resolved.problem
-                      ? dialog.resolved.problem
-                      : qsTr("%1 %2 — will download %3").arg(dialog.resolved.source).arg(dialog.resolved.release).arg(dialog.resolved.chosen))
+                      ? Util.plain(dialog.resolved.problem)
+                      : Util.plain(qsTr("%1 %2 — will download %3").arg(dialog.resolved.source).arg(dialog.resolved.release).arg(dialog.resolved.chosen)))
                 actions: [UqCopyAction { copyText: dialog.resolved && dialog.resolved.problem ? String(dialog.resolved.problem) : "" }]
             }
             QQC2.Label {
@@ -127,7 +127,7 @@ Kirigami.Dialog {
                 model: dialog.resolved && dialog.resolved.candidates.length > 1 ? dialog.resolved.candidates : []
                 QQC2.Button {
                     required property string modelData
-                    text: modelData
+                    text: Util.plain(modelData)
                     flat: true
                     onClicked: pattern.text = modelData
                 }

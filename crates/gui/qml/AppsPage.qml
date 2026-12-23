@@ -93,7 +93,7 @@ ThemedPage {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: !!info && info.available
             type: Kirigami.MessageType.Information
-            text: info ? qsTr("appOFholding %1 is available (you have %2).").arg(info.latest).arg(info.current) : ""
+            text: info ? Util.plain(qsTr("appOFholding %1 is available (you have %2).").arg(info.latest).arg(info.current)) : ""
             actions: [
                 Kirigami.Action {
                     text: qsTr("What's new")
@@ -226,7 +226,7 @@ ThemedPage {
             width: parent.width - Kirigami.Units.gridUnit * 4
             visible: list.count === 0
             icon.source: "qrc:/appofholding/app-icon.svg"
-            text: page.allApps.length === 0 ? qsTr("Your AppImages will live here") : qsTr("No app matches “%1”").arg(page.query)
+            text: page.allApps.length === 0 ? qsTr("Your AppImages will live here") : Util.plain(qsTr("No app matches “%1”").arg(page.query))
             explanation: page.allApps.length === 0
                 ? qsTr("Bring in the AppImages you already have, add one from a GitHub link, or drop AppImage files anywhere on this window.")
                 : ""

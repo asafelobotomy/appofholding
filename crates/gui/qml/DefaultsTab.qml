@@ -85,6 +85,7 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.7
+            textFormat: Text.PlainText
             text: defScan.currentIndex === 0 ? qsTr("AppImages are not scanned unless you ask.")
                 : defScan.currentIndex === 1 ? qsTr("Each AppImage is scanned as it is added or updated, and the answer is kept. A threat is only reported.")
                 : qsTr("As “Scan and warn me”, but an AppImage with a threat is not added or installed, and an update with one is thrown away.")
@@ -115,6 +116,7 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.7
+            textFormat: Text.PlainText
             text: [
                 qsTr("New apps run like any other program."),
                 qsTr("New apps work normally but can't see your files."),

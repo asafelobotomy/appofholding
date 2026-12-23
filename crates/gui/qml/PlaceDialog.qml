@@ -19,7 +19,7 @@ Kirigami.Dialog {
     readonly property string libDir: placeDialog.host.dataDir
     readonly property string mode: moveChoice.checked ? "move" : copyChoice.checked ? "copy" : "in-place"
     title: placeDialog.files.length === 1
-        ? qsTr("Add %1").arg(placeDialog.files[0].name)
+        ? Util.plain(qsTr("Add %1").arg(placeDialog.files[0].name))
         : qsTr("Add %n AppImage(s)", "", placeDialog.files.length)
     padding: Kirigami.Units.largeSpacing
     preferredWidth: Kirigami.Units.gridUnit * 26
@@ -54,12 +54,14 @@ Kirigami.Dialog {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             visible: placeDialog.files.length > 1
+            textFormat: Text.PlainText
             text: placeDialog.files.map(function (f) { return f.name }).join(", ")
             font.family: "monospace"
         }
         QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
+            textFormat: Text.PlainText
             text: placeDialog.mode === "in-place"
                 ? qsTr("appOFholding adds it where it is and replaces it there when an update comes.")
                 : (placeDialog.mode === "move"

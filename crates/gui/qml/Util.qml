@@ -11,6 +11,12 @@ QtObject {
         }
     }
 
+    // For what can't be told to show plain text (tooltips, message bars, dialog titles, buttons): Qt would take a name
+    // that looks like HTML as HTML, and fetch a picture it names. A word joiner after each "<" stops that, and is not seen.
+    function plain(text) {
+        return String(text === undefined || text === null ? "" : text).replace(/</g, "<\u2060")
+    }
+
     function fmtSize(bytes) {
         if (!bytes && bytes !== 0) return ""
         var units = ["B", "KiB", "MiB", "GiB"]
