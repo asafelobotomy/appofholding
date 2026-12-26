@@ -1,0 +1,89 @@
+# The release, for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
+# Written from .github/workflows/release.yml. A tag v* builds it; when it passes, the server
+# publishes what it kept as a GitHub release of the tag, with its own token, so no step here
+# holds one. It needs Copies to GitHub turned on for this repository, and BUILD_ROOT=yes.
+# Copies must be "once all builds pass" or "whatever the builds say", so the tag reaches GitHub in time.
+# aur/ and aur-bin/ are kept for you to push to the AUR by hand; they are not release files.
+#
+# To check before relying on it:
+#  - the release's notes came from notes.md; if the build keeps that file, name it under release: notes:
+#  - release: the commands that made the release with `gh` are gone, since the server publishes what is kept; anything else they did (a tag, a pull request, release notes) is gone with them
+tags:
+  - v*
+timeout: 50m
+git: true
+sources:
+  - repo: uq
+    path: deps/uq
+artifacts:
+  - dist
+  - aur
+  - aur-bin
+release:
+  title: "appOFholding {version}"
+  files:
+    - dist
+steps:
+  - name: release
+    image: archlinux:latest
+    # needs user namespaces
+    privileged: true
+    commands:
+      - |
+        # A step below takes the checksum of GitHub's own archive of the tag, so wait for the tag there
+        n=0; until curl -fsL -o /dev/null "https://github.com/asafelobotomy/appofholding/archive/refs/tags/$CIRRUS_REF.tar.gz"; do n=$((n+1)); [ "$n" -lt 80 ] || { echo "the tag $CIRRUS_REF did not reach GitHub in 20 minutes: is Copies to GitHub on for this repository?"; exit 1; }; sleep 15; done
+      - |
+        pacman -Syu --noconfirm --needed base-devel git github-cli rust cmake qt6-base qt6-declarative qt6-svg kirigami qqc2-desktop-style bubblewrap xdg-dbus-proxy hicolor-icon-theme
+      - |
+        # Check the tag matches the version everywhere
+        git config --global --add safe.directory "/workspace"
+        v=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+        fail() { echo "::error::$1"; exit 1; }
+        [ "$CIRRUS_REF" = "v$v" ] || fail "tag $CIRRUS_REF does not match Cargo.toml version $v"
+        grep -qx "pkgver=$v" packaging/arch/PKGBUILD || fail "packaging/arch/PKGBUILD pkgver is not $v"
+        grep -q "release version=\"$v\"" packaging/io.github.appofholding.metainfo.xml || fail "metainfo has no $v release"
+        grep -qx "## $v" CHANGELOG.md || fail "CHANGELOG.md has no '## $v' section"
+        echo "version=$v" >> /workspace/.cirrus-out
+      - |
+        # Build and test the Arch package
+        # makepkg refuses to run as root.
+        useradd -m builder
+        chown -R builder "/workspace"
+        su builder -c "cd '/workspace/packaging/arch' && PKGDEST='/workspace/dist' BUILDDIR=/tmp/makepkg makepkg --noconfirm"
+      - |
+        # The GUI must not depend on Qt's private API
+        if nm -D --undefined-only target/release/appofholding-gui | grep Qt_6_PRIVATE_API; then
+          echo "::error::appofholding-gui uses private Qt symbols"; exit 1
+        fi
+      - |
+        # Source archive, checksums and notes
+        (
+        export V="$(grep -m1 ^version= /workspace/.cirrus-out | cut -d= -f2-)"
+        git archive --format=tar.gz --prefix="appofholding-$V/" -o "dist/appofholding-$V.tar.gz" "$CIRRUS_REF"
+        # Exactly one package, named the way `self update` looks for it.
+        ls dist/appofholding-"$V"-*-*.pkg.tar.zst
+        if ls dist/*-debug-* 2>/dev/null; then echo "::error::unexpected debug package"; exit 1; fi
+        (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+        # The release notes are this version's section of the changelog.
+        awk -v v="## $V" '$0 == v {on=1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
+        test -s notes.md
+        )
+      - mkdir -p dist && cp -r $pre dist/
+  - name: aur
+    image: archlinux:base-devel
+    root: true
+    commands:
+      - |
+        # Write the AUR files
+        (
+        export TAG="$CIRRUS_REF"
+        GITHUB_REPOSITORY=asafelobotomy/appofholding scripts/aur-files.sh "$TAG"
+        )
+  # appofholding-bin, the prebuilt AUR package (uQ's shared aur-bin workflow, as a script)
+  - name: bin
+    image: archlinux:base-devel
+    root: true
+    env:
+      GITHUB_REPOSITORY: asafelobotomy/appofholding
+    commands:
+      - bash deps/uq/packaging/aur-bin/cirrus-bin.sh appofholding "$CIRRUS_REF"
