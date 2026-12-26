@@ -35,6 +35,9 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.13.8" date="2026-12-26">
+      <description><p>The files that build and check AppOFHolding are updated. Nothing changes in how it looks or works.</p></description>
+    </release>
     <release version="0.13.7" date="2026-12-23">
       <description><p>Names and messages from apps are always shown as plain text, so they can't make the window fetch a picture from the internet.</p></description>
     </release>
