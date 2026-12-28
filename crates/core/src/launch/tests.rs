@@ -54,6 +54,18 @@ fn order_is_prefix_app_presets_profile_args_passthrough() {
 }
 
 #[test]
+fn nvidia_offload_covers_opengl_and_vulkan() {
+    let env = preset("nvidia-offload").expect("built in").env;
+    for (name, value) in [
+        ("__NV_PRIME_RENDER_OFFLOAD", "1"),
+        ("__GLX_VENDOR_LIBRARY_NAME", "nvidia"),
+        ("__VK_LAYER_NV_optimus", "NVIDIA_only"),
+    ] {
+        assert!(env.contains(&(name, value)), "{name}");
+    }
+}
+
+#[test]
 fn explicit_env_beats_preset_env_and_extract_and_run_sets_the_variable() {
     let prof = p(|x| {
         x.presets = vec!["x11".into()];

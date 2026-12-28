@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.9
+
+- **"Run on the discrete NVIDIA GPU" also covers Vulkan apps.** On a laptop with two graphics cards the option moved OpenGL apps to the NVIDIA card, but a Vulkan app could still pick the built-in one. It now sees only the NVIDIA card.
+
 ## 0.13.8
 
 - The files that build and check AppOFHolding are updated. Nothing changes in how it looks or works.
